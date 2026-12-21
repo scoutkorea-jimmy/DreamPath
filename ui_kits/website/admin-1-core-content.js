@@ -2295,12 +2295,39 @@
       center:'센터 제목',centerText:'센터 활용 방법',pilot:'시범 운영 제목',terms:'참여 조건',
       setup:'운영 지원',report:'보고 안내',apply:'신청 버튼',closed:'접수 종료 안내'
     } : {
-      title:'첫 줄',accent:'강조 문구',intro:'회사 소개',browse:'사업 버튼',partner:'기관 협력 메뉴',
+      storyDream:'Dream Path 한 줄 소개',
+      storySetu:'SetuKOR 한 줄 소개',
+      storyAbout:'회사 소개 제목',
+      storyTitle:'첫 화면 첫 줄',
+      storyAccent:'첫 화면 둘째 줄',
+      storyIntro:'첫 화면 소개',
+      storyContact:'문의 제목',
+      storyPilot:'기관 도입 제목',
+      storyTerms:'기관 도입 요약',
+      storyPartners:'협력 제목',
+      title:'기본 SEO 첫 줄',accent:'강조 문구',intro:'회사 소개',browse:'사업 버튼',partner:'기관 협력 메뉴',
       programs:'사업 영역 제목',dreamTitle:'Dream Path 제목',dreamText:'사업 설명',dreamLink:'사업 버튼 문구'
     };
     const links = service ? {email:'기관 문의 이메일',trial:'SetuKOR 바로가기 및 수업 체험 URL',university:'대학 소개서 PDF',center:'센터 소개서 PDF'} : {};
-    const images = service ? {setuArt:'SetuKOR 삽화',tabletKo:'태블릿 · 한국어',tabletEn:'태블릿 · English',koreanScreen:'모바일 · 한국어',englishScreen:'모바일 · English'} :
-      {illustration:'회사 홈 대표 그림',dreamArt:'Dream Path 삽화'};
+    const images = service ? {
+      exampleko00: '병원 · 태블릿 · KO',
+      exampleko01: '병원 · 휴대폰 · KO',
+      exampleko10: '휴대전화 · 태블릿 · KO',
+      exampleko11: '휴대전화 · 휴대폰 · KO',
+      exampleko20: '집 구하기 · 태블릿 · KO',
+      exampleko21: '집 구하기 · 휴대폰 · KO',
+      exampleko30: '근로계약 · 태블릿 · KO',
+      exampleko31: '근로계약 · 휴대폰 · KO',
+      exampleen00: '병원 · 태블릿 · EN',
+      exampleen01: '병원 · 휴대폰 · EN',
+      exampleen10: '휴대전화 · 태블릿 · EN',
+      exampleen11: '휴대전화 · 휴대폰 · EN',
+      exampleen20: '집 구하기 · 태블릿 · EN',
+      exampleen21: '집 구하기 · 휴대폰 · EN',
+      exampleen30: '근로계약 · 태블릿 · EN',
+      exampleen31: '근로계약 · 휴대폰 · EN',
+      setuArt:'SetuKOR 삽화',tabletKo:'태블릿 · 한국어',tabletEn:'태블릿 · English',koreanScreen:'모바일 · 한국어',englishScreen:'모바일 · English'} :
+      {storyPhoto:'회사 소개 사진',illustration:'기본 대표 그림',dreamArt:'Dream Path 삽화'};
     const defaults=window.DreamPathContent.DEFAULT.company;
     return <>
       {service && <div className="card">

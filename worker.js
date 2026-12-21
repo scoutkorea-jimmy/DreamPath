@@ -463,6 +463,7 @@ const SITE_ADMIN  = '/ui_kits/website/admin.html';
 // The SPA reads location.pathname on boot and shows the matching view.
 const SPA_PATHS = new Set([
   '/', '/index.html',
+  '/company', '/company/', '/solutions', '/solutions/', '/institutions', '/institutions/', '/partnership', '/partnership/', '/inquiry', '/inquiry/', '/setukor/overview', '/setukor/overview/',
   '/dream-path', '/dream-path/', '/setukor', '/setukor/', '/setukor/pilot', '/setukor/pilot/',
   '/about', '/programs', '/apply',
   '/partners', '/stories', '/news', '/contact',

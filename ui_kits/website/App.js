@@ -70,6 +70,7 @@ window.DPErrorBoundary = DPErrorBoundary;
 
 // Friendly URL <-> view-state mapping. Update both when navigating.
 const VIEW_TO_PATH = {
+  company:'/company', solutions:'/solutions', institutions:'/institutions', collaboration:'/partnership', inquiry:'/inquiry', setuOverview:'/setukor/overview',
   home: '/', dream: '/dream-path', setukor: '/setukor', pilot: '/setukor/pilot', about: '/about', programs: '/programs', apply: '/apply',
   partners: '/partners', stories: '/stories', news: '/news', contact: '/contact',
   team: '/team', scholarships: '/scholarships', member: '/member', receipt: '/receipt',
@@ -121,7 +122,7 @@ function App() {
     localStorage.setItem('dp_lang', lang);
     if (!new URLSearchParams(location.search).has('preview')) localStorage.setItem('dp_site_language', lang);
     localStorage.setItem('dp_prog', programId);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if(view!=='home') window.scrollTo({ top: 0, behavior: 'instant' });
     setTimeout(() => window.lucide && window.lucide.createIcons(), 50);
   }, [view, lang, programId, content]);
 
@@ -219,6 +220,7 @@ function App() {
     if (v === 'newsdetail'  && arg) setNewsId(arg);
     if (v === 'storydetail' && arg) setStoryId(arg);
     if (v === 'scholarshipdetail' && arg) setScholarshipId(arg);
+    if(v==='home') window.scrollTo(0,0);
     setView(v);
     // Push a real URL so back-button + sharing work
     const newPath =
@@ -321,8 +323,10 @@ function App() {
 
   let content_view;
   switch (view) {
-    case 'home':
-    case 'setukor':
+    case 'home': case 'setukor': case 'company': case 'solutions':
+    case 'institutions': case 'collaboration': case 'inquiry':
+      content_view = safe(window.CompanyStory, {...baseProps, view}); break;
+    case 'setuOverview': content_view = safe(window.CompanyPage,{...baseProps,view:'setukor'});break;
     case 'pilot': content_view = safe(window.CompanyPage, {...baseProps, view}); break;
     case 'dream': content_view = safe(window.Home, baseProps); break;
     case 'about':        content_view = safe(window.About, { lang, c: content }); break;
@@ -361,7 +365,7 @@ function App() {
   const showNotice = notice && notice.enabled !== false && noticeText;
 
   return (
-    <div className="page">
+    <div className={['home','setukor','pilot','setuOverview','company','solutions','institutions','collaboration','inquiry'].includes(view) ? 'page kdp-public' + (view==='home'?' story-home':'') : 'page'}>
       <a href="#main" className="skip-link">{lang === 'ko' ? '본문 바로가기' : 'Skip to main content'}</a>
       {showNotice && (
         <div className={'topnotice ' + (notice.style || 'dev')} role="status" aria-live="polite">

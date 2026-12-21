@@ -103,13 +103,20 @@ function Nav({ view, go, lang, setLang, c }) {
   // the children's views are active. Items the role can't view are filtered
   // out below; a parent with zero remaining children is dropped entirely.
   const RAW_MENU = [
-    { label: isKo ? '사업 소개' : 'Our work', parentViews: ['dream','setukor','pilot'], children: [
+    { label:isKo?'회사 소개':'Company',view:'company',parentViews:['company'] },
+    { label: isKo ? '사업 소개' : 'Our work', parentViews: ['dream','setukor','solutions','setuOverview'], children: [
+      {view:'solutions',label:isKo?'사업 소개':'Our programs'},
       {view:'dream',label:'Dream Path'}, {view:'setukor',label:'SetuKOR'},
-      {view:'pilot',label:c.company[lang].partner},
+      {view:'setuOverview',label:isKo?'SetuKOR 이용 안내':'SetuKOR overview'},
     ]},
+    {label:isKo?'기관 도입':'Institutions',view:'institutions',parentViews:['institutions','pilot']},
+    {label:isKo?'파트너십':'Partnerships',view:'collaboration',parentViews:['collaboration']},
     {
-      label: n.about, parentViews: ['about','team','partners'],
+      label: isKo?'더보기':'More', parentViews: ['about','team','partners','scholarships','contact'],
       children: [
+        { view:'scholarships',label:n.scholarships || (isKo?'장학 프로그램':'Scholarships') },
+        { view:'contact',label:isKo?'일반 문의 · FAQ':'General inquiries · FAQ' },
+        { view:'pilot',label:isKo?'시범 운영 신청':'Pilot application' },
         { view: 'about',    label: isKo ? '프로젝트 소개' : 'The project' },
         { view: 'team',     label: isKo ? '프로젝트 팀'   : 'Project team' },
         { view: 'partners', label: isKo ? '협력기관'      : 'Partnerships' },
@@ -136,8 +143,7 @@ function Nav({ view, go, lang, setLang, c }) {
         { view: 'stories', label: isKo ? '프로그램 후기' : 'Program reviews' },
       ],
     },
-    { label: n.scholarships || (isKo ? '장학 프로그램' : 'Scholarships'), view: 'scholarships', parentViews: ['scholarships'] },
-    { label: n.contact || (isKo ? '문의하기' : 'Contact'), view: 'contact', parentViews: ['contact'] },
+    { label: isKo ? '문의하기' : 'Contact', view: 'inquiry', parentViews: ['inquiry'] },
   ];
   const MENU = RAW_MENU.flatMap(item => {
     if (item.children) {

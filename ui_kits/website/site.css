@@ -2464,3 +2464,27 @@ body {
   .kdp-business dl {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .kdp-business dl>div {display:block}
 }
+
+.kdp-public .kdp-hero {background:linear-gradient(115deg,var(--kdp-hover) 0%,var(--kdp-navy) 75%)}
+[data-theme="dark"] .kdp-public .kdp-hero {background:linear-gradient(115deg,var(--kdp-deep),var(--kdp-navy))}
+.kdp-public .kdp-hero h1 span,.kdp-public .kdp-hero .sec-kicker,.kdp-public .footer-brand .wm .pt {color:var(--kdp-sky)}
+.kdp-public .btn-primary,.kdp-public .kdp-lang button[aria-pressed=true] {background:var(--kdp-action);color:var(--fg-on-fill);border-color:var(--kdp-action)}
+.kdp-public .btn-primary {box-shadow:var(--shadow-brand)}
+.kdp-public .btn-primary:hover,.kdp-public .kdp-hero .btn-outline:hover {background:var(--kdp-hover);border-color:var(--kdp-sky);box-shadow:var(--shadow-brand)}
+.kdp-public .btn-white:hover {background:var(--kdp-tint);color:var(--kdp-deep)}
+.kdp-public .btn-ghost:hover {background:var(--bg-muted)}
+.kdp-public .footer {background:var(--kdp-deep)}
+.kdp-public .kdp-band {background:var(--bg-muted)}
+.kdp-public .kdp-hero :focus-visible,.kdp-public .footer :focus-visible {outline-color:var(--kdp-sky)}
+
+/* Corporate navigation keeps member, language and theme controls available. */
+.nav-inner {max-width:1500px}
+.company-credit {color:#ced7eb;font-size:13px;line-height:1.65;margin:22px 0}
+@media(min-width:1200px) and (max-width:1399px){
+  .nav-inner{padding-inline:20px;gap:10px}
+  .nav-links{gap:10px}
+}
+@media(min-width:1200px) and (max-width:1399px){
+  .nav-links{display:none}
+  .nav-burger{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px}
+}

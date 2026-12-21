@@ -298,3 +298,27 @@ function CompanyPage({c, lang, go, view}) {
   </div>;
 }
 window.CompanyPage = CompanyPage;
+
+// Keep the selected example and scroll position when changing language.
+window.CompanyStory = function CompanyStory({c, lang, go, view}) {
+  const host = React.useRef(null);
+  const state = React.useRef({});
+  React.useLayoutEffect(() => {
+    const el = host.current;
+    const old = state.current;
+    const stay = old.view === view && view === 'home';
+    const position = old.y || 0;
+    old.view = view;
+    const dispose = window.mountCompanyStory(el,{c,lang,go,view},old);
+    if (stay) {
+      const restore = () => window.scrollTo({top:position,behavior:'instant'});
+      restore();
+      el.shadowRoot.querySelector('link').addEventListener('load',restore,{once:true});
+    }
+    return () => {
+      old.y = window.scrollY;
+      dispose();
+    };
+  }, [view,lang,c]);
+  return <div ref={host} lang={lang} className="company-story"/>;
+};

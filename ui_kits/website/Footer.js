@@ -102,6 +102,7 @@ function Footer({ go, lang, c }) {
         {/* Bottom band: brand wordmark + tagline on the left, rights and
             version stamp on the right. Visually anchors the footer and
             keeps the brand prominent without competing with the nav cols. */}
+        <p className="company-credit">{isKo ? "서울 풍경과 교육 장면은 AI로 제작했으며, 사업 소개 일러스트에도 AI를 활용했습니다." : "The Seoul skyline and learning scene are AI-generated. Program illustrations were created with AI assistance."}</p>
         <div className="footer-bot footer-bot-with-brand">
           <div className="footer-brand">
             <div className="wm" aria-hidden="true">{c.brand.wordmark_mark || 'KoreaDream'}<span className="pt">{c.brand.wordmark_accent || 'Path'}</span></div>

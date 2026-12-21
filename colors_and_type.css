@@ -361,3 +361,48 @@
     --focus-ring: 0 0 0 var(--focus-width) Highlight;
   }
 }
+
+/* SetuKOR learner palette. Keep the console and legacy application flows independent. */
+.kdp-public {
+  --kdp-navy:#2d3a8c;
+  --kdp-deep:#141b45;
+  --kdp-tint:#e8ebf8;
+  --kdp-sky:#bdd7ff;
+  --kdp-action:var(--kdp-navy);
+  --kdp-hover:#1e275f;
+  --midnight-purple:var(--kdp-deep);
+  --royal-purple:var(--kdp-navy);
+  --scouting-purple:var(--kdp-navy);
+  --soft-lavender:var(--kdp-tint);
+  --accent-purple-fill:var(--kdp-action);
+  --brand:var(--kdp-deep);
+  --brand-2:var(--kdp-navy);
+  --brand-tint:var(--kdp-tint);
+  --brand-outline:var(--kdp-navy);
+  --brand-text:var(--kdp-deep);
+  --fg-link:var(--kdp-navy);
+  --fg-primary:#16181f;
+  --fg-secondary:#555a66;
+  --bg-muted:#f3f4f7;
+  --border-default:#d1d6e3;
+  --border-subtle:#e2e4ea;
+  --focus-color:var(--fg-link);
+  --focus-ring:0 0 0 3px rgb(45 58 140 / 28%);
+  --shadow-brand:0 6px 18px rgb(20 27 69 / 15%);
+  color:var(--fg-primary);
+  background:var(--canvas-white);
+}
+[data-theme="dark"] .kdp-public {
+  --canvas-white:#101422;
+  --bg-muted:#191f32;
+  --bg-elevated:#20273e;
+  --border-default:#505e80;
+  --border-subtle:#35405a;
+  --fg-primary:#f3f5ff;
+  --fg-secondary:#cad1e4;
+  --fg-link:var(--kdp-sky);
+  --scouting-purple:var(--kdp-sky);
+  --brand-text:var(--kdp-tint);
+  --kdp-action:#4055b6;
+  --kdp-hover:#4b60c6;
+}

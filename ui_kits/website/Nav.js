@@ -112,17 +112,6 @@ function Nav({ view, go, lang, setLang, c }) {
     {label:isKo?'기관 도입':'Institutions',view:'institutions',parentViews:['institutions','pilot']},
     {label:isKo?'파트너십':'Partnerships',view:'collaboration',parentViews:['collaboration']},
     {
-      label: isKo?'더보기':'More', parentViews: ['about','team','partners','scholarships','contact'],
-      children: [
-        { view:'scholarships',label:n.scholarships || (isKo?'장학 프로그램':'Scholarships') },
-        { view:'contact',label:isKo?'일반 문의 · FAQ':'General inquiries · FAQ' },
-        { view:'pilot',label:isKo?'시범 운영 신청':'Pilot application' },
-        { view: 'about',    label: isKo ? '프로젝트 소개' : 'The project' },
-        { view: 'team',     label: isKo ? '프로젝트 팀'   : 'Project team' },
-        { view: 'partners', label: isKo ? '협력기관'      : 'Partnerships' },
-      ],
-    },
-    {
       // 프로그램이 내려가면 이 메뉴에는 소식·후기만 남는다. 라벨이 "프로그램"
       // 이면 눌러 보고 나서야 알게 되므로 라벨도 내용에 맞춘다.
       label: programsHidden ? (isKo ? '소식·후기' : 'News & stories') : n.programs,

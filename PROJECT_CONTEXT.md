@@ -1,7 +1,7 @@
 # KoreaDreamPath
 해외 청년을 위한 Dream Path와 국내 거주 외국인을 위한 SetuKOR를 운영한다.
 
-- v01.102.04 소스 기준 회사 홈 /, 기존 Dream Path /dream-path, 생활 한국어 /setukor, 기관 신청 /setukor/pilot. 언어는 ?lang=ko 또는 ?lang=en, 방문자 선택, 브라우저 순서다.
+- v01.102.05 소스 기준 회사 홈 /, 기존 Dream Path /dream-path, 생활 한국어 /setukor, 기관 신청 /setukor/pilot. 언어는 ?lang=ko 또는 ?lang=en, 방문자 선택, 브라우저 순서다.
 - /admin → 홈페이지 → 회사 홈 또는 SetuKOR · 시범 운영. 미리보기 후 Save changes. 기존 dp_content_v1에 company 기본값을 병합한다. 기관 신청은 문의함의 partnership으로 저장하며 1~30명 범위는 서버에서도 검사한다.
 - Cloudflare Worker + KV·D1, React 18과 Babel. 별도 빌드 없음. 기존 학위 프로그램 공개 여부와 지원 접수 설정을 유지한다. 기존 콘텐츠의 번역이 비어 있으면 영어가 보일 수 있다.
 - 다음 작업은 HANDOFF.md와 rules/handoff를 확인하고 git status -sb 및 node rules/tools/preflight.mjs --offline 실행. 운영 변경은 승인 범위를 확인하고 node rules/tools/deploy.mjs만 사용한다.

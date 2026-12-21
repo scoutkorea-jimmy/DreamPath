@@ -6,6 +6,16 @@
 function Footer({ go, lang, c }) {
   const isKo = lang === 'ko';
   const f = (c && c.footer) || {};
+  const business = f.business || {};
+  const email = window.companyContact(c);
+  const details = [
+    [isKo?'대표자':'Representative',business['representative_'+lang]],
+    [isKo?'사업자등록번호':'Business registration',business.number],
+    [isKo?'통신판매업 신고번호':'Online sales registration',business.online],
+    [isKo?'사업장 주소':'Address',business['address_'+lang],null,true],
+    [isKo?'전화':'Phone',business.phone,'tel:'+String(business.phone || '').replace(/[^+0-9]/g,'')],
+    [isKo?'기관 문의':'Partnerships',email,'mailto:'+email],
+  ];
   const rights = (f[lang] && f[lang].rights) || '';
   // Operator-preferred display order: 소개 → 프로그램 → 문의 → 법률/약관.
   // Sorted at render time so older KV blobs (which may have a different
@@ -85,6 +95,11 @@ function Footer({ go, lang, c }) {
             </div>
           ))}
         </div>
+        <section className="kdp-business" aria-label={isKo?'사업자 정보':'Business details'}>
+          {business.name && <strong lang="ko">{business.name}</strong>}
+          <dl>{details.map(([label,value,href,wide])=>String(value || '').trim() ?
+            <div key={label} className={wide?'wide':''}><dt>{label}</dt><dd>{href?<a href={href}>{value}</a>:value}</dd></div> : null)}</dl>
+        </section>
         {/* Bottom band: brand wordmark + tagline on the left, rights and
             version stamp on the right. Visually anchors the footer and
             keeps the brand prominent without competing with the nav cols. */}

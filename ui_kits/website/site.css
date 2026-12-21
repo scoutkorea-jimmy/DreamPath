@@ -2450,3 +2450,15 @@ body {
   .nav-logo .wm {font-size:14px}
 }
 @media(max-width:460px){.nav-inner:has(.bell-wrap) .nav-logo .wm{display:none}}
+.footer .kdp-business {padding:28px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.footer .kdp-business strong {color:var(--fg-on-fill);font-size:16px}
+.kdp-business dl {display:flex;flex-wrap:wrap;gap:6px 28px;margin:12px 0 0}
+.kdp-business dl>div {display:flex;gap:10px;min-width:0}
+.kdp-business .wide {width:100%}
+.kdp-business dt {flex-shrink:0;font-weight:600}
+.kdp-business dd {margin:0;min-width:0}
+.kdp-business a {color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:540px){
+  .kdp-business dl {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .kdp-business dl>div {display:block}
+}

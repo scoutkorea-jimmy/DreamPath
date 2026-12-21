@@ -8,7 +8,7 @@
 
 ## 1. 현재 버전 / 배포
 
-- **버전**: `v01.102.01`
+- **버전**: `v01.102.02`
 - **배포 방식**: `cd ~/Desktop/VS_Code/DreamPath && node rules/tools/deploy.mjs` (자동 모드)
   — preflight → `wrangler deploy` → **배포 후 렌더 스모크**(실제 브라우저, 약 7초)를 묶어서 돈다.
   맨손 `npx wrangler deploy` 는 앞뒤 검사가 통째로 빠진다.
@@ -149,6 +149,7 @@ R2           dreampath-attachments (메일 첨부 + 지원서 PDF)
 ## 3. 이번 라운드(v01.028 ~ v01.057)에 마친 큰 변경
 
 ### 2026-12-21 · 회사 홈과 SetuKOR
+공개 사업자 정보는 관리자 → 사이트 설정 → 푸터에서 관리한다. 기관 이메일은 SetuKOR 탭과 공유한다.
 상단 한국어·English 선택 상태와 PC 및 모바일 예시 화면 연동. 관리자 SetuKOR 탭에서 언어별·기기별 4장 편집.
 기존 첫 화면은 /dream-path, 회사 홈은 /, SetuKOR와 기관 신청은 /setukor 및 /setukor/pilot. 관리자 홈페이지 탭에서 언어별 편집 후 Save changes로 저장한다. 기관 문의는 기존 문의함에 [SetuKOR]로 들어간다. 운영 콘텐츠·DB 이관은 필요 없다.
 

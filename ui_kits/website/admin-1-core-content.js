@@ -2290,7 +2290,7 @@
   // Keep the two preview paths separate while sharing one bilingual record.
   function CompanyTab({c,set,service=false}) {
     const fields = service ? {
-      setuTitle:'SetuKOR 제목',setuText:'서비스 소개',setuLink:'소개 버튼',tryLink:'체험 버튼',
+      setuTitle:'SetuKOR 제목',setuText:'서비스 소개',setuLink:'소개 버튼',openService:'서비스 바로가기 버튼',tryLink:'체험 버튼',
       lesson:'학습 예문',lessonText:'수업 설명',university:'대학 제목',campusText:'대학 활용 방법',
       center:'센터 제목',centerText:'센터 활용 방법',pilot:'시범 운영 제목',terms:'참여 조건',
       setup:'운영 지원',report:'보고 안내',apply:'신청 버튼',closed:'접수 종료 안내'
@@ -2298,8 +2298,8 @@
       title:'첫 줄',accent:'강조 문구',intro:'회사 소개',browse:'사업 버튼',partner:'기관 협력 메뉴',
       programs:'사업 영역 제목',dreamTitle:'Dream Path 제목',dreamText:'사업 설명',dreamLink:'사업 버튼 문구'
     };
-    const links = service ? {email:'기관 문의 이메일',trial:'수업 체험 URL',university:'대학 소개서 PDF',center:'센터 소개서 PDF'} : {};
-    const images = service ? {setuArt:'SetuKOR 삽화',desktopKo:'PC · 한국어',desktopEn:'PC · English',koreanScreen:'모바일 · 한국어',englishScreen:'모바일 · English'} :
+    const links = service ? {email:'기관 문의 이메일',trial:'SetuKOR 바로가기 및 수업 체험 URL',university:'대학 소개서 PDF',center:'센터 소개서 PDF'} : {};
+    const images = service ? {setuArt:'SetuKOR 삽화',tabletKo:'태블릿 · 한국어',tabletEn:'태블릿 · English',koreanScreen:'모바일 · 한국어',englishScreen:'모바일 · English'} :
       {illustration:'회사 홈 대표 그림',dreamArt:'Dream Path 삽화'};
     const defaults=window.DreamPathContent.DEFAULT.company;
     return <>

@@ -213,16 +213,22 @@ function CompanyPage({c, lang, go, view}) {
   const data = c.company;
   const copy = data[lang];
   const email = window.companyContact(c);
-  const trial = companyUrl(data.trial);
+  const service = companyUrl(data.trial);
+  const destination = service ? new URL(service) : null;
+  if (destination?.hostname === 'jimmypark.net' && /^\/setukor\/?$/.test(destination.pathname)) {
+    destination.searchParams.set('lang',lang);
+  }
+  const trial = destination?.href;
+  const Preview = trial ? 'a' : 'div';
   const home = view === 'home';
   const pilot = view === 'pilot';
   const media = (key, alt='') => companyUrl(data[key]) && <img src={companyUrl(data[key])} alt={alt} loading={key === 'illustration' ? 'eager' : 'lazy'} />;
   const contact = <a className="kdp-mail" href={'mailto:' + email}>{email}</a>;
   const overview = <div className="kdp-split container">
-    <div className="kdp-devices">
-      <div className="kdp-monitor">{media(ko?'desktopKo':'desktopEn',ko?'PC에서 예문 듣기':'Listen to an example on desktop')}</div>
+    <Preview className="kdp-devices" href={trial} aria-label={trial ? copy.openService : undefined}>
+      <div className="kdp-tablet">{media(ko?'tabletKo':'tabletEn',ko?'태블릿에서 예문 듣기':'Listen to an example on a tablet')}</div>
       <div className="kdp-mobile">{media(ko?'koreanScreen':'englishScreen',ko?'모바일에서 발음 확인하기':'Review the lesson on mobile')}</div>
-    </div>
+    </Preview>
     <div>
       <p className="sec-kicker">SetuKOR</p>
       <h2>{home ? copy.pilot : copy.lesson}</h2>
@@ -274,7 +280,10 @@ function CompanyPage({c, lang, go, view}) {
             <h3>{home ? (i ? 'SetuKOR':'Dream Path') : copy[org]}</h3>
             {home && <strong>{copy[key+'Title']}</strong>}
             <p>{copy[home ? key+'Text' : i?'centerText':'campusText']}</p>
-            {home ? <button className="btn btn-secondary" onClick={()=>go(i?'setukor':'dream')}>{copy[key+'Link']} →</button> :
+            {home ? <div className="kdp-actions">
+              <button className="btn btn-secondary" onClick={()=>go(i?'setukor':'dream')}>{copy[key+'Link']} →</button>
+              {i===1 && trial && <a className="btn btn-primary" href={trial}>{copy.openService} ↗</a>}
+            </div> :
               pdf && <a className="btn btn-secondary" href={pdf} download>{ko?'소개서 내려받기 (PDF)':'Brochure in Korean (PDF)'} ↓</a>}
           </article>;
         })}

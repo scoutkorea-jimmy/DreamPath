@@ -1484,7 +1484,7 @@
           <p className="desc">빈 항목은 표시하지 않습니다. 기관 문의 이메일은 홈페이지 → SetuKOR · 시범 운영에서 수정합니다.</p>
           <div className="grid-2">{Object.entries({
             name:'등록 상호',number:'사업자등록번호',representative_ko:'대표자',representative_en:'Representative',
-            address_ko:'사업장 주소',address_en:'Address',phone:'전화',online:'통신판매업 신고번호 (선택)'
+            address_ko:'사업장 주소',address_en:'Address',online:'통신판매업 신고번호 (선택)'
           }).map(([key,label])=><Text key={key} label={label} value={f.business?.[key] || ''} onChange={v=>set(['footer','business',key],v)}/>)}</div>
         </details>
         <details className="card admin-fold" open><summary><span className="fold-chevron" aria-hidden="true">▶</span><h3>Footer columns</h3></summary>

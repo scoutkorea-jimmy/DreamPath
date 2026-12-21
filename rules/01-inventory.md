@@ -4,9 +4,9 @@
 > 새 기능·새 화면·새 API 를 만들기 전에 **먼저 여기서 이미 있는 것을 찾아라.**
 > 같은 일을 하는 두 번째 구현이 스파게티의 시작이다.
 
-- 생성 시각: `2026-12-21 22:30:45 KST`
-- 기준 커밋: `f9f9c52`
-- 사이트 버전: `01.102.03`
+- 생성 시각: `2026-12-21 22:33:11 KST`
+- 기준 커밋: `24810c0`
+- 사이트 버전: `01.102.04`
 
 ## 화면 (SPA — index.html 이 text/babel 로 싣는 파일)
 
@@ -18,7 +18,7 @@
 | `ui_kits/website/Auth.js` | 315 | AuthModal, useAuth |
 | `ui_kits/website/Auth.views.js` | 310 | ActivateAccountView, ResetPasswordView, VerifyEmailView |
 | `ui_kits/website/Nav.js` | 428 | Nav, NavGroup |
-| `ui_kits/website/Footer.js` | 125 | Footer |
+| `ui_kits/website/Footer.js` | 124 | Footer |
 | `ui_kits/website/Home.js` | 300 | CompanyPage, Home, ProgramCard, companyContact |
 | `ui_kits/website/About.js` | 65 | About |
 | `ui_kits/website/Programs.js` | 89 | Programs |

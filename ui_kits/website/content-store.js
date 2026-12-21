@@ -1069,7 +1069,7 @@
     // ─── Footer ────────────────────────────────────────────────────────
     footer: {
       business: {
-        name:'주식회사 코리아드림패스', number:'240-81-04020', phone:'+82 10-2646-1635', online:'',
+        name:'주식회사 코리아드림패스', number:'240-81-04020', online:'',
         representative_ko:'박지민', representative_en:'Jimin Park',
         address_ko:'(55353) 전북특별자치도 완주군 용진읍 목효로 120-48, 1층 2호',
         address_en:'Unit 2, 1F, 120-48 Mokhyo-ro, Yongjin-eup, Wanju-gun, Jeonbuk State 55353, Republic of Korea',

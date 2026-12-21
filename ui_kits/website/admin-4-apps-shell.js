@@ -430,8 +430,10 @@
     //   - partners_section  : Form removed from PartnersTab, no public reader.
     //   - stories_section   : No public reader (page_heros.stories carries the hero).
     //   - news              : Moved to D1; c.news orphaned.
-    //   - hero / how / programs_section / cta_banner : public homepage is EN-only.
+    // Company content has dedicated bilingual editors.
     const sections = [
+      { key: 'hero', title: 'Dream Path' }, { key: 'how', title: 'How it works' },
+      { key: 'cta_banner', title: 'Dream Path CTA' }, { key: 'programs_section', title: 'Program section' },
       { key: 'brand',          title: 'Brand' },
       { key: 'nav',            title: 'Navigation' },
       { key: 'programs',       title: 'Programs' },
@@ -1433,7 +1435,7 @@
       email_templates: EmailTemplatesTab,
       receipt_template: ReceiptTemplateTab,
       integrations: IntegrationsTab,
-      hero: HeroTab, how: HowTab, cta: CtaTab, banners: BannersTab,
+      company: CompanyTab, setukor: SetuTab, hero: HeroTab, how: HowTab, cta: CtaTab, banners: BannersTab,
       about: AboutTab, team: TeamAdminTab, menu_names: MenuNamesTab,
       apply: ApplyHeroTab, apply_done: ApplyDoneTab, mypage: MyPageHeroTab, scholarships: ScholarshipsTab,
       errors_copy: ErrorsCopyTab,
@@ -1718,7 +1720,7 @@
             <div className="page-head">
               <div>
                 <h1>{activeLabel}</h1>
-                <p className="lede">{t.lede}</p>
+                <p className="lede">{PREVIEW_PATHS[tab] ? (adminLang === 'ko' ? '미리보기에서 확인한 뒤 Save changes를 누르면 사이트에 반영됩니다.' : 'Check the preview, then select Save changes to publish.') : t.lede}</p>
               </div>
             </div>
             {(() => {

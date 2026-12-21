@@ -8,7 +8,7 @@
 
 ## 1. 현재 버전 / 배포
 
-- **버전**: `v01.101.15`
+- **버전**: `v01.102.00`
 - **배포 방식**: `cd ~/Desktop/VS_Code/DreamPath && node rules/tools/deploy.mjs` (자동 모드)
   — preflight → `wrangler deploy` → **배포 후 렌더 스모크**(실제 브라우저, 약 7초)를 묶어서 돈다.
   맨손 `npx wrangler deploy` 는 앞뒤 검사가 통째로 빠진다.
@@ -147,6 +147,10 @@ R2           dreampath-attachments (메일 첨부 + 지원서 PDF)
 ```
 
 ## 3. 이번 라운드(v01.028 ~ v01.057)에 마친 큰 변경
+
+### 2026-12-21 · 회사 홈과 SetuKOR
+기존 첫 화면은 /dream-path, 회사 홈은 /, SetuKOR와 기관 신청은 /setukor 및 /setukor/pilot. 관리자 홈페이지 탭에서 언어별 편집 후 Save changes로 저장한다. 기관 문의는 기존 문의함에 [SetuKOR]로 들어간다. 운영 콘텐츠·DB 이관은 필요 없다.
+
 
 ### 공개 사이트 스크립트도 압축되게 — v01.101.15
 - 공개 `.jsx` 23개를 `.js` 로. **홈 전송 501KB → 241KB(-52%)**, 마운트 2,313 → 1,984ms.

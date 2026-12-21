@@ -463,6 +463,7 @@ const SITE_ADMIN  = '/ui_kits/website/admin.html';
 // The SPA reads location.pathname on boot and shows the matching view.
 const SPA_PATHS = new Set([
   '/', '/index.html',
+  '/dream-path', '/dream-path/', '/setukor', '/setukor/', '/setukor/pilot', '/setukor/pilot/',
   '/about', '/programs', '/apply',
   '/partners', '/stories', '/news', '/contact',
   '/team', '/scholarships', '/member', '/receipt',
@@ -2257,7 +2258,10 @@ function seoRouteMeta(c, path) {
     };
   };
 
-  if (path === '/')            return { key: 'home',     title: heroTitle || SEO_SITE, description: seoText(hero.sub, 300) || tag };
+  const company = c.company?.en || {};
+  if (path === '/') return {key:'home',title:seoText([company.title,company.accent].filter(Boolean).join(' '),120) || 'Dream Path & SetuKOR',description:seoText(company.intro,300) || 'Online university study and everyday Korean.'};
+  if (path.startsWith('/setukor')) return {key:'setukor',title:seoText(path.includes('/pilot') ? company.pilot : company.setuTitle,120) || 'SetuKOR',description:seoText(company.setuText,300) || 'Everyday Korean for international residents.'};
+  if (path.startsWith('/dream-path')) return { key: 'dream', title: heroTitle || SEO_SITE, description: seoText(hero.sub, 300) || tag };
   if (path === '/about')       return { key: 'about',    title: seoText([ab.title_l1, ab.title_l2].filter(Boolean).join(' '), 90) || 'About', description: seoText(ab.sub, 300) || tag };
   if (path === '/programs')    return { key: 'programs', title: seoText(ps.title, 90) || 'Programs', description: seoText(ps.sub, 300) || tag };
   if (path.startsWith('/program/')) return { key: 'program', title: 'Micro-degree program', description: seoText(ps.sub, 300) || tag };
@@ -2330,7 +2334,7 @@ function seoJsonLdGraph(c, url, route) {
   // 내려둔 프로그램은 사이트맵·구조화 데이터·대체 본문 어디에도 싣지 않는다.
   // 화면에 없는 것을 기계에만 남기면 그게 곧 거짓말이다.
   const programs = (!programsHidden(c) && Array.isArray(c.programs)) ? c.programs.filter(p => p && p.id) : [];
-  if (route.key === 'home' || route.key === 'programs') {
+  if (route.key === 'dream' || route.key === 'programs') {
     if (programs.length) {
       graph.push({
         '@type': 'ItemList',
@@ -2350,7 +2354,7 @@ function seoJsonLdGraph(c, url, route) {
   }
   // FAQPage — 답변 엔진이 가장 잘 인용하는 형식이다. 홈에만 싣는다(전 페이지에
   // 실으면 모든 응답에 수십 KB 가 붙는다).
-  if (route.key === 'home' && Array.isArray(c.faq) && c.faq.length) {
+  if (route.key === 'contact' && Array.isArray(c.faq) && c.faq.length) {
     const items = c.faq
       .filter(f => f && (f.q_en || f.q_ko) && (f.a_en || f.a_ko))
       .slice(0, 30)
@@ -2384,7 +2388,7 @@ function seoNoscriptBody(c, url, route) {
   const programs = (!programsHidden(c) && Array.isArray(c.programs)) ? c.programs.filter(p => p && p.id) : [];
   const e = escapeAttr;
   const parts = [];
-  const h1 = route.key === 'home'
+  const h1 = route.key === 'dream'
     ? (seoText([hero.title_l1, hero.title_l2].filter(Boolean).join(' '), 160) || SEO_SITE)
     : (seoText(route.title, 160) || SEO_SITE);
   parts.push('<h1>' + e(h1) + '</h1>');
@@ -2398,7 +2402,7 @@ function seoNoscriptBody(c, url, route) {
   }
   const ab = (c.about && c.about.hero && c.about.hero.en) || {};
   if (ab.sub) parts.push('<h2>About</h2><p>' + e(seoText(ab.sub, 900)) + '</p>');
-  if (route.key === 'home' && Array.isArray(c.faq)) {
+  if (route.key === 'contact' && Array.isArray(c.faq)) {
     const faq = c.faq.filter(f => f && (f.q_en || f.q_ko)).slice(0, 10);
     if (faq.length) {
       parts.push('<h2>Frequently asked questions</h2><dl>' + faq.map(f =>
@@ -2433,6 +2437,9 @@ function seoLlmsTxt(c, url) {
   // 답변 엔진에 제휴 관계를 사실로 학습시키지 않는다.
   L.push('');
   L.push('## What it is');
+  L.push(seoText(c.company?.en?.intro, 700) || 'KoreaDreamPath offers online university study and everyday Korean.');
+  L.push('- [SetuKOR](' + origin + '/setukor): ' + (seoText(c.company?.en?.setuText, 500) || 'Practice Korean with English and Urdu guidance.'));
+  L.push('- [Dream Path](' + origin + '/dream-path)');
   L.push('');
   L.push(seoText([hero.title_l1, hero.title_l2].filter(Boolean).join(' '), 200));
   L.push('');
@@ -2493,6 +2500,8 @@ async function sitemapXml(env, url) {
   // one-time tokens). They're also blocked in robots.txt.
   const STATIC = [
     { path: '/',             priority: 1.0, change: 'weekly' },
+    { path: '/dream-path', priority: 0.9, change: 'weekly' },
+    { path: '/setukor', priority: 0.9, change: 'weekly' },
     { path: '/about',        priority: 0.8, change: 'monthly' },
     { path: '/programs',     priority: 0.9, change: 'weekly' },
     { path: '/scholarships', priority: 0.8, change: 'monthly' },
@@ -6912,6 +6921,19 @@ const INQUIRY_EMAIL_MAX_PER_HOUR = 3;
 async function submitInquiry(request, env) {
   const body = await request.json().catch(() => null);
   if (!body) return json({ error: 'invalid_json' }, 400);
+  if (body.pilot != null) {
+    const {org, count, start = '', topic = ''} = body.pilot;
+    if (![org, start, topic].every(v => typeof v === 'string' && v.length <= 250 && !/[\r\n]/.test(v))
+        || !org.trim() || !Number.isInteger(count) || count < 1 || count > 30) {
+      return json({error:'validation', fields:['pilot']}, 400);
+    }
+    if ((await readContentFromKv(env)).company?.accepting === false) return json({error:'pilot_closed'}, 409);
+    const ko = body.lang === 'ko';
+    body.category = 'partnership';
+    body.subject = '[SetuKOR] ' + (ko ? '시범 운영 신청' : 'Pilot request') + ' · ' + org.trim();
+    const labels = ko ? ['기관명','참여 인원','희망 시기','관심 주제'] : ['Institution','Participants','Preferred start','Topic'];
+    body.body = [org.trim(), count, start.trim(), topic.trim()].map((v,i) => labels[i]+' — '+v).join('\n')+'\n'+str(body.body);
+  }
   const errs = [];
   if (!nonEmpty(body.name))    errs.push('name');
   if (!isEmail(body.email))    errs.push('email');

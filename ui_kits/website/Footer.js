@@ -45,7 +45,10 @@ function Footer({ go, lang, c }) {
   }
   function hrefFor(item) {
     const k = item.kind || 'view';
-    if (k === 'email') return 'mailto:' + (item.target || '');
+    if (k === 'email') {
+      const partner = item.label_en === 'For partners' && item.target === 'info@koreadreampath.com';
+      return 'mailto:' + (partner ? window.companyContact(c) : item.target || '');
+    }
     if (k === 'url')   return item.target || '#';
     return '#';
   }

@@ -103,6 +103,10 @@ function Nav({ view, go, lang, setLang, c }) {
   // the children's views are active. Items the role can't view are filtered
   // out below; a parent with zero remaining children is dropped entirely.
   const RAW_MENU = [
+    { label: isKo ? '사업 소개' : 'Our work', parentViews: ['dream','setukor','pilot'], children: [
+      {view:'dream',label:'Dream Path'}, {view:'setukor',label:'SetuKOR'},
+      {view:'pilot',label:c.company[lang].partner},
+    ]},
     {
       label: n.about, parentViews: ['about','team','partners'],
       children: [
@@ -164,6 +168,19 @@ function Nav({ view, go, lang, setLang, c }) {
   }, [mobileOpen]);
   function mobileGo(viewId, opts) { setMobileOpen(false); go(viewId, null, opts); }
 
+  const themeControls = (
+          <div className="theme-toggle" role="group" aria-label={isKo ? '테마' : 'Theme'}>
+            <button type="button" className={themeChoice === 'light' ? 'on' : ''} onClick={() => setTheme('light')} aria-pressed={themeChoice === 'light'} title={isKo ? '라이트 모드' : 'Light mode'}>
+              <i data-lucide="sun" width="14" height="14" strokeWidth="2" aria-hidden="true"></i>
+            </button>
+            <button type="button" className={themeChoice === 'system' ? 'on' : ''} onClick={() => setTheme('system')} aria-pressed={themeChoice === 'system'} title={isKo ? '시스템 설정 따라감' : 'Match system'}>
+              <i data-lucide="monitor" width="14" height="14" strokeWidth="2" aria-hidden="true"></i>
+            </button>
+            <button type="button" className={themeChoice === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')} aria-pressed={themeChoice === 'dark'} title={isKo ? '다크 모드' : 'Dark mode'}>
+              <i data-lucide="moon" width="14" height="14" strokeWidth="2" aria-hidden="true"></i>
+            </button>
+          </div>
+  );
   return (
     <nav className="nav" aria-label={isKo ? '주요 메뉴' : 'Primary navigation'}>
       <div className="nav-inner">
@@ -190,17 +207,14 @@ function Nav({ view, go, lang, setLang, c }) {
         </div>
 
         <div className="nav-right">
-          <div className="theme-toggle" role="group" aria-label={isKo ? '테마' : 'Theme'}>
-            <button type="button" className={themeChoice === 'light' ? 'on' : ''} onClick={() => setTheme('light')} aria-pressed={themeChoice === 'light'} title={isKo ? '라이트 모드' : 'Light mode'}>
-              <i data-lucide="sun" width="14" height="14" strokeWidth="2" aria-hidden="true"></i>
-            </button>
-            <button type="button" className={themeChoice === 'system' ? 'on' : ''} onClick={() => setTheme('system')} aria-pressed={themeChoice === 'system'} title={isKo ? '시스템 설정 따라감' : 'Match system'}>
-              <i data-lucide="monitor" width="14" height="14" strokeWidth="2" aria-hidden="true"></i>
-            </button>
-            <button type="button" className={themeChoice === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')} aria-pressed={themeChoice === 'dark'} title={isKo ? '다크 모드' : 'Dark mode'}>
-              <i data-lucide="moon" width="14" height="14" strokeWidth="2" aria-hidden="true"></i>
-            </button>
-          </div>
+          <button className="kdp-lang" type="button" lang={isKo?'en':'ko'} onClick={() => {
+            const next = isKo ? 'en' : 'ko';
+            setLang(next);
+            const url = new URL(location.href);
+            url.searchParams.set('lang',next);
+            history.replaceState(history.state,'',url);
+          }}>{isKo ? 'English' : '한국어'}</button>
+          {themeControls}
           {auth.ready && !auth.user && (
             <>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => openAuth('login')}>{isKo ? '로그인' : 'Log in'}</button>
@@ -314,6 +328,8 @@ function Nav({ view, go, lang, setLang, c }) {
               </button>
             </div>
             <div className="mobile-nav-body">
+              {themeControls}
+              {auth.ready && auth.user && <button type="button" className="mobile-nav-link" onClick={()=>mobileGo('apply')}>{isKo?'지원하기':'Apply'}</button>}
               {MENU.map((item, i) => {
                 if (item.children) {
                   return (

@@ -70,7 +70,7 @@ window.DPErrorBoundary = DPErrorBoundary;
 
 // Friendly URL <-> view-state mapping. Update both when navigating.
 const VIEW_TO_PATH = {
-  home: '/', about: '/about', programs: '/programs', apply: '/apply',
+  home: '/', dream: '/dream-path', setukor: '/setukor', pilot: '/setukor/pilot', about: '/about', programs: '/programs', apply: '/apply',
   partners: '/partners', stories: '/stories', news: '/news', contact: '/contact',
   team: '/team', scholarships: '/scholarships', member: '/member', receipt: '/receipt',
   verify: '/verify', resetpw: '/reset-password', activate: '/activate',
@@ -106,14 +106,20 @@ function App() {
   const [newsId, setNewsId]   = useStateR(() => detailIdFromPath('/news/'));
   const [storyId, setStoryId] = useStateR(() => detailIdFromPath('/stories/'));
   const [scholarshipId, setScholarshipId] = useStateR(() => detailIdFromPath('/scholarship/'));
-  const [lang, setLang] = useStateR('en');
+  const [lang, setLang] = useStateR(() => {
+    const requested = new URLSearchParams(location.search).get('lang');
+    if (['ko','en'].includes(requested)) return requested;
+    const saved = localStorage.getItem('dp_site_language');
+    return ['ko','en'].includes(saved) ? saved : (/^ko/i.test(navigator.language) ? 'ko' : 'en');
+  });
   const [authOpen, setAuthOpen] = useStateR(false);
   const [authMode, setAuthMode] = useStateR('login');
   const content = useContent();
 
   useEffectR(() => {
     localStorage.setItem('dp_view', view);
-    localStorage.setItem('dp_lang', 'en');
+    localStorage.setItem('dp_lang', lang);
+    if (!new URLSearchParams(location.search).has('preview')) localStorage.setItem('dp_site_language', lang);
     localStorage.setItem('dp_prog', programId);
     window.scrollTo({ top: 0, behavior: 'instant' });
     setTimeout(() => window.lucide && window.lucide.createIcons(), 50);
@@ -171,8 +177,10 @@ function App() {
     const page = (og.pages && og.pages[pageKey]) || {};
     const def = og.default || {};
     const pickLang = (k) => (lang === 'ko' ? page[k + '_ko'] || def[k + '_ko'] : page[k + '_en'] || def[k + '_en']) || '';
-    const title = pickLang('title');
-    const desc = pickLang('desc');
+    const company = content.company[lang];
+    const labels = {home: [company.title+' '+company.accent, company.intro], setukor: ['SetuKOR · '+company.setuTitle,company.setuText], pilot: [company.pilot,company.terms]};
+    const title = labels[view]?.[0] || pickLang('title');
+    const desc = labels[view]?.[1] || pickLang('desc');
     const image = page.image || def.image || '';
     const url = window.location.origin + window.location.pathname;
 
@@ -313,7 +321,10 @@ function App() {
 
   let content_view;
   switch (view) {
-    case 'home':         content_view = safe(window.Home, baseProps); break;
+    case 'home':
+    case 'setukor':
+    case 'pilot': content_view = safe(window.CompanyPage, {...baseProps, view}); break;
+    case 'dream': content_view = safe(window.Home, baseProps); break;
     case 'about':        content_view = safe(window.About, { lang, c: content }); break;
     // 프로그램 공개 중단(c.programs_gate.hidden) — 목록·상세를 안내 화면으로
     // 대체한다. 라우트는 살려 둔다: 외부에 이미 퍼진 링크가 404 가 되는 것보다

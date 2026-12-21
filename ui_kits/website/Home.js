@@ -1,7 +1,7 @@
 // Home.jsx
 function Home({ go, lang, c }) {
   const isKo = lang === 'ko';
-  const t = { hero: c.hero[lang], how: c.how, programs: c.programs_section[lang], cta: c.cta_banner[lang] };
+  const t = { hero: c.hero[lang], how: c.how[lang], programs: c.programs_section[lang], cta: c.cta_banner[lang] };
   const progHidden = !!(((c && c.programs_gate) || {}).hidden);   // 프로그램 비공개 스위치
   const intakeClosed = !!(((c && c.apply_gate) || {}).closed);    // 신규 모집 없음 스위치
   const hb = window.useHeroBg(c.hero);
@@ -194,3 +194,98 @@ function shade(hex, percent) {
 
 window.Home = Home;
 window.ProgramCard = ProgramCard;
+
+// Public company pages use the same content snapshot as the legacy program.
+window.companyContact = c => {
+  const address = String(c.company.email || '').trim();
+  return /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(address)
+    ? address : window.DreamPathContent.DEFAULT.company.email;
+};
+function companyUrl(value) {
+  try {
+    const url = new URL(value, location.origin);
+    if (value && (url.protocol === 'https:' || url.origin === location.origin) && !url.username && !url.password) return url.href;
+  } catch {}
+  return '';
+}
+function CompanyPage({c, lang, go, view}) {
+  const ko = lang === 'ko';
+  const data = c.company;
+  const copy = data[lang];
+  const email = window.companyContact(c);
+  const trial = companyUrl(data.trial);
+  const home = view === 'home';
+  const pilot = view === 'pilot';
+  const media = (key, alt='') => companyUrl(data[key]) && <img src={companyUrl(data[key])} alt={alt} loading={key === 'illustration' ? 'eager' : 'lazy'} />;
+  const contact = <a className="kdp-mail" href={'mailto:' + email}>{email}</a>;
+  const overview = <div className="kdp-split container">
+    <div className="kdp-phones">
+      {media('englishScreen',ko?'영어로 예문 듣기':'Listen to a sentence in English mode')}
+      {media('koreanScreen',ko?'한국어 발음 안내':'Korean pronunciation guide')}
+    </div>
+    <div>
+      <p className="sec-kicker">SetuKOR</p>
+      <h2>{home ? copy.pilot : copy.lesson}</h2>
+      {home ? <>
+        <p>{copy.terms}</p><ol><li>{copy.setup}</li><li>{copy.report}</li></ol>
+        <button className="btn btn-primary" onClick={()=>go('pilot')}>{data.accepting ? copy.apply : copy.partner} →</button>
+        {contact}
+      </> : <>
+        <p>{copy.lessonText}</p>
+        {trial && <a className="btn btn-primary" href={trial}>{copy.tryLink} ↗</a>}
+      </>}
+    </div>
+  </div>;
+  if (pilot) return <div className="kdp kdp-application container">
+    <div>
+      <p className="sec-kicker">SetuKOR · {copy.partner}</p>
+      <h1>{copy.pilot}</h1>
+      <p>{copy.terms}</p><ol><li>{copy.setup}</li><li>{copy.report}</li></ol>
+      {contact}
+      <button className="btn btn-secondary" onClick={()=>go('setukor')}>{copy.setuLink}</button>
+    </div>
+    {data.accepting ? <window.InquiryForm lang={lang} c={c} pilot /> : <p role="status">{copy.closed}</p>}
+  </div>;
+  return <div className="kdp">
+    <section className="kdp-hero"><div className="container kdp-split">
+      <div>
+        <p className="sec-kicker">{home ? 'KoreaDreamPath' : 'SetuKOR'}</p>
+        <h1>{home ? <>{copy.title}<br/><span>{copy.accent}</span></> : copy.setuTitle}</h1>
+        <p>{home ? copy.intro : copy.setuText}</p>
+        <div className="kdp-actions">
+          {home ? <a className="btn btn-white" href="#kdp-work">{copy.browse} ↓</a> :
+            trial && <a className="btn btn-white" href={trial}>{copy.tryLink} ↗</a>}
+          <button className="btn btn-outline" onClick={()=>go('pilot')}>{copy.partner} →</button>
+        </div>
+      </div>
+      {media(home?'illustration':'setuArt')}
+    </div></section>
+    {!home && overview}
+    <section id="kdp-work" className="container kdp-work">
+      <p className="sec-kicker">{home?'Programs':copy.partner}</p>
+      <h2>{home ? copy.programs : copy.pilot}</h2>
+      {!home && <p>{copy.terms}</p>}
+      <div className="kdp-grid">
+        {['dream','setu'].map((key,i)=>{
+          const org = i ? 'center' : 'university';
+          const pdf = companyUrl(data[org]);
+          return <article key={key}>
+            {home && media(key+'Art')}
+            <h3>{home ? (i ? 'SetuKOR':'Dream Path') : copy[org]}</h3>
+            {home && <strong>{copy[key+'Title']}</strong>}
+            <p>{copy[home ? key+'Text' : i?'centerText':'campusText']}</p>
+            {home ? <button className="btn btn-secondary" onClick={()=>go(i?'setukor':'dream')}>{copy[key+'Link']} →</button> :
+              pdf && <a className="btn btn-secondary" href={pdf} download>{ko?'소개서 내려받기 (PDF)':'Brochure in Korean (PDF)'} ↓</a>}
+          </article>;
+        })}
+      </div>
+    </section>
+    {home ? <section className="kdp-band">{overview}</section> :
+      <div className="kdp-band"><div className="container kdp-work">
+        <p>{copy.setup} {copy.report}</p>
+        {data.accepting ? <button className="btn btn-primary" onClick={()=>go('pilot')}>{copy.apply} →</button> : <p>{copy.closed}</p>}
+        {contact}
+      </div></div>}
+  </div>;
+}
+window.CompanyPage = CompanyPage;

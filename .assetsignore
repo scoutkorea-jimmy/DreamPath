@@ -27,3 +27,9 @@ rules/
 
 # 브라우저 점검 산출물 (콘솔 로그·스냅샷) — 공개 배포 대상 아님
 .playwright-mcp/
+
+.env*
+.dev.vars*
+AGENTS.md
+agent-guide/
+PROJECT_CONTEXT.md

@@ -742,7 +742,7 @@
         brand:'Brand & Nav', footer:'Footer', icons:'Icons',
         notice:'Top notice banner', og_images:'OG / SEO images', two_factor:'2FA (Authenticator)', email_templates:'Email templates', receipt_template:'Receipt template', integrations:'API & integrations',
         mailbox:'Mailbox',
-        hero:'Hero', how:'How it works', cta:'CTA banner', banners:'Banner ads (popup)',
+        company:'Company home', setukor:'SetuKOR & pilot', hero:'Dream Path hero', how:'How it works', cta:'CTA banner', banners:'Banner ads (popup)',
         about:'About page', menu_names:'Menu names', partner_cta:'Partner CTA', team:'Project team', apply:'Apply', apply_done:'Apply complete', mypage:'My page', scholarships:'Scholarships',
         errors_copy:'Error pages copy',
         programs:'Programs', program_detail:'Program detail',
@@ -776,7 +776,7 @@
         brand:'브랜드 / 네비게이션', footer:'푸터', icons:'아이콘',
         notice:'상단 공지 배너', og_images:'OG / SEO 이미지', two_factor:'2단계 인증', email_templates:'이메일 템플릿', receipt_template:'영수증 템플릿', integrations:'API · 통합',
         mailbox:'메일함',
-        hero:'히어로', how:'How it works', cta:'CTA 배너', banners:'배너 광고(팝업)',
+        company:'회사 홈', setukor:'SetuKOR · 시범 운영', hero:'Dream Path 히어로', how:'How it works', cta:'CTA 배너', banners:'배너 광고(팝업)',
         about:'About 페이지', menu_names:'메뉴 이름', partner_cta:'파트너 CTA', team:'프로젝트 팀', apply:'지원', apply_done:'지원 완료', mypage:'마이페이지', scholarships:'장학',
         errors_copy:'에러 페이지 텍스트',
         programs:'프로그램', program_detail:'프로그램 상세',
@@ -820,9 +820,11 @@
 
   const PREVIEW_PATHS = {
     // Homepage sections
-    hero:           '/',
-    how:            '/',
-    cta:            '/',
+    company:        '/',
+    setukor:        '/setukor',
+    hero:           '/dream-path',
+    how:            '/dream-path',
+    cta:            '/dream-path',
     banners:        '/',
     // Pages
     about:          '/about',
@@ -894,6 +896,8 @@
       { id: 'og_images',     group: 'Setup' },
       { id: 'two_factor',    group: 'Setup' },
 
+      { id: 'company',       group: 'Homepage' },
+      { id: 'setukor',       group: 'Homepage' },
       { id: 'hero',          group: 'Homepage' },
       { id: 'how',           group: 'Homepage' },
       { id: 'cta',           group: 'Homepage' },
@@ -2282,3 +2286,41 @@
     const n = String(m.name  || '');
     return e.startsWith('qa+') || n.startsWith('[TEST]');
   }
+
+  // Keep the two preview paths separate while sharing one bilingual record.
+  function CompanyTab({c,set,service=false}) {
+    const fields = service ? {
+      setuTitle:'SetuKOR 제목',setuText:'서비스 소개',setuLink:'소개 버튼',tryLink:'체험 버튼',
+      lesson:'학습 예문',lessonText:'수업 설명',university:'대학 제목',campusText:'대학 활용 방법',
+      center:'센터 제목',centerText:'센터 활용 방법',pilot:'시범 운영 제목',terms:'참여 조건',
+      setup:'운영 지원',report:'보고 안내',apply:'신청 버튼',closed:'접수 종료 안내'
+    } : {
+      title:'첫 줄',accent:'강조 문구',intro:'회사 소개',browse:'사업 버튼',partner:'기관 협력 메뉴',
+      programs:'사업 영역 제목',dreamTitle:'Dream Path 제목',dreamText:'사업 설명',dreamLink:'사업 버튼 문구'
+    };
+    const links = service ? {email:'기관 문의 이메일',trial:'수업 체험 URL',university:'대학 소개서 PDF',center:'센터 소개서 PDF'} : {};
+    const images = service ? {setuArt:'SetuKOR 삽화',englishScreen:'영어 화면',koreanScreen:'한국어 화면'} :
+      {illustration:'회사 홈 대표 그림',dreamArt:'Dream Path 삽화'};
+    const defaults=window.DreamPathContent.DEFAULT.company;
+    return <>
+      {service && <div className="card">
+        <label><input type="checkbox" checked={!!c.company.accepting} onChange={e=>set(['company','accepting'],e.target.checked)} /> 시범 운영 신청 접수 / Accept pilot requests</label>
+        <p className="hint">신청 내역은 문의함에서 [SetuKOR]로 구분합니다. 자료는 HTTPS 주소 또는 사이트 내 경로를 사용하세요.</p>
+        {Object.entries(links).map(([key,label])=><Text key={key} label={label} value={c.company[key]} hint={defaults[key]} onChange={v=>set(['company',key],v.trim())}/>)}
+      </div>}
+      {['ko','en'].map(lang=><details key={lang} className="card admin-fold" open={lang==='ko'}>
+        <summary>{lang==='ko'?'한국어':'English'}</summary>
+        {Object.entries(fields).map(([key,label])=>{
+          const Field = defaults[lang][key].length>30 ? Area : Text;
+          return <Field key={key} lang={lang} label={label+' · '+lang.toUpperCase()} value={c.company[lang][key]} onChange={v=>set(['company',lang,key],v)}/>;
+        })}
+      </details>)}
+      <details className="card admin-fold"><summary>이미지 / Images</summary>
+        {Object.entries(images).map(([key,label])=><div key={key}>
+          <ImageUploadField label={label} value={c.company[key]} onChange={v=>set(['company',key],v)}/>
+          <button type="button" className="btn btn-secondary" onClick={()=>set(['company',key],defaults[key])}>기본 이미지 복원</button>
+        </div>)}
+      </details>
+    </>;
+  }
+  function SetuTab(props) { return <CompanyTab {...props} service />; }

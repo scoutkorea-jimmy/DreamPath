@@ -17,7 +17,7 @@ function PageHero({ h, isKo, bg }) {
 function Partners({ lang, c }) {
   const isKo = lang === 'ko';
   const list = dpList(c && c.partners, 'partners');   // v01.097 — see dpList()
-  const h = ((c && c.page_heros && c.page_heros.partners && (c.page_heros.partners.en || c.page_heros.partners[lang])) || {});
+  const h = ((c && c.page_heros && c.page_heros.partners && (c.page_heros.partners[lang] || c.page_heros.partners.en)) || {});
   return (
     <div data-screen-label="Partners">
       <PageHero h={h} isKo={isKo} bg={(c && c.page_heros && c.page_heros.partners) || {}} />
@@ -63,7 +63,7 @@ function storyIdOf(s, i) { return (s && (s.id || s.slug)) || ('s' + (i + 1)); }
 function Stories({ go, lang, c }) {
   const isKo = lang === 'ko';
   const list = dpList(c && c.stories, 'stories');     // v01.097 — see dpList()
-  const h = ((c && c.page_heros && c.page_heros.stories && (c.page_heros.stories.en || c.page_heros.stories[lang])) || {});
+  const h = ((c && c.page_heros && c.page_heros.stories && (c.page_heros.stories[lang] || c.page_heros.stories.en)) || {});
   // Two groups: leaders who recommend the program, and learner reviews.
   const card = (s) => {
     const i = list.indexOf(s);
@@ -168,7 +168,7 @@ function News({ go, lang, c }) {
   const isKo = lang === 'ko';
   const auth = window.useAuth ? window.useAuth() : { user: null, ready: true };
   const canEdit = auth.user && (auth.user.role === 'admin' || auth.user.role === 'member');
-  const h = ((c && c.page_heros && c.page_heros.news && (c.page_heros.news.en || c.page_heros.news[lang])) || {});
+  const h = ((c && c.page_heros && c.page_heros.news && (c.page_heros.news[lang] || c.page_heros.news.en)) || {});
 
   const [items, setItems] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -370,8 +370,8 @@ function NewsEditor({ post, onSave, onCancel, isKo }) {
 function Contact({ lang, c }) {
   const isKo = lang === 'ko';
   const list = dpList(c && c.faq, 'faq');             // v01.097 — see dpList()
-  const h = ((c && c.page_heros && c.page_heros.contact && (c.page_heros.contact.en || c.page_heros.contact[lang])) || {});
-  const cta = ((c && c.partner_cta && (c.partner_cta.en || c.partner_cta[lang])) || {});
+  const h = ((c && c.page_heros && c.page_heros.contact && (c.page_heros.contact[lang] || c.page_heros.contact.en)) || {});
+  const cta = ((c && c.partner_cta && (c.partner_cta[lang] || c.partner_cta.en)) || {});
   const [open, setOpen] = React.useState(null);
   // Honor ?tab=form (used by the ChatBot fallback to deep-link straight
   // to the Send-a-message form). Falls back to the FAQ tab.
@@ -464,7 +464,7 @@ function Contact({ lang, c }) {
   );
 }
 
-function InquiryForm({ lang, c }) {
+function InquiryForm({ lang, c, pilot=false }) {
   const isKo = lang === 'ko';
   const auth = window.useAuth ? window.useAuth() : { user: null };
   // Categories sourced from c.inquiry_categories (admin-editable). Falls
@@ -477,6 +477,9 @@ function InquiryForm({ lang, c }) {
     { value: 'bug',         label_ko: '기술 지원 요청',     label_en: 'Technical support' },
   ];
   const CATS = (c && Array.isArray(c.inquiry_categories) && c.inquiry_categories.length) ? c.inquiry_categories : FALLBACK_CATS;
+  const [request,setRequest] = React.useState({org:'',count:'',start:'',topic:''});
+  const pilotLabels = isKo ? {org:'기관명',count:'참여 인원 (1~30명)',start:'희망 시기',topic:'관심 주제'} :
+    {org:'Institution',count:'Participants (1–30)',start:'Preferred dates',topic:'Topic of interest'};
   const [form, setForm] = React.useState({
     name: auth.user ? (auth.user.name || '') : '',
     email: auth.user ? auth.user.email : '',
@@ -497,14 +500,22 @@ function InquiryForm({ lang, c }) {
     try {
       const headers = { 'content-type': 'application/json' };
       if (auth.user && window.DreamPathAuth.token) headers['authorization'] = 'Bearer ' + window.DreamPathAuth.token;
+      const payload = {...form,lang};
+      if (pilot) {
+        if (new URLSearchParams(location.search).has('preview')) {
+          setErr(isKo?'미리보기에서는 제출할 수 없습니다.':'Submission is disabled in preview.');
+          return;
+        }
+        payload.pilot = {...request, count: Number(request.count)};
+      }
       const res = await fetch('/api/inquiries', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ ...form, lang }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErr(data.error === 'validation'
+        setErr(data.error === 'pilot_closed' ? c.company[lang].closed : data.error === 'validation'
           ? (isKo ? '입력 정보를 확인해주세요.' : 'Please check your inputs.')
           : (isKo ? '제출을 잠시 후 다시 시도해주세요.' : 'Please submit again.'));
         return;
@@ -531,7 +542,7 @@ function InquiryForm({ lang, c }) {
             ? <>접수 ID: <strong>{done.id}</strong> · 영업일 기준 2~3일 내에 답변 드리겠습니다.</>
             : <>Reference: <strong>{done.id}</strong> · We'll get back to you within 2–3 business days.</>}
         </p>
-        <button type="button" className="btn btn-secondary" style={{marginTop:16}} onClick={() => { setDone(null); setForm({ ...form, subject: '', body: '' }); }}>
+        <button type="button" className="btn btn-secondary" style={{marginTop:16}} onClick={() => { setDone(null); setRequest({org:'',count:'',start:'',topic:''}); setForm({ ...form, subject: '', body: '' }); }}>
           {isKo ? '새 문의 작성' : 'Send another'}
         </button>
       </div>
@@ -545,8 +556,8 @@ function InquiryForm({ lang, c }) {
         : 'Send us a note below — the team will reply by email.'}</p>
       {/* Single-column layout: 이름 → 이메일 → 전화 → (문의유형 + 제목) → 내용 */}
       <div className="field">
-        <label>{isKo ? '이름 *' : 'Name *'}</label>
-        <input value={form.name} onChange={upd('name')} required />
+        <label htmlFor="inq-name">{isKo ? '이름 *' : 'Name *'}</label>
+        <input id="inq-name" autoComplete="name" value={form.name} onChange={upd('name')} required />
       </div>
       <window.EmailField
         label={isKo ? '이메일 *' : 'Email *'}
@@ -561,7 +572,12 @@ function InquiryForm({ lang, c }) {
         onChange={(v) => setForm(f => ({ ...f, phone: v }))}
         lang={lang}
       />
-      <div className="form-row">
+      {pilot ? Object.entries(pilotLabels).map(([key,label])=><div key={key} className="field">
+        <label htmlFor={'pilot-'+key}>{label}{key==='org'||key==='count'?' *':''}</label>
+        <input id={'pilot-'+key} type={key==='count'?'number':'text'} min={key==='count'?1:undefined} max={key==='count'?30:undefined}
+          required={key==='org'||key==='count'} maxLength={100} pattern={key==='org'?'.*\\S.*':undefined}
+          value={request[key]} onChange={e=>setRequest({...request,[key]:e.target.value})}/>
+      </div>) : <div className="form-row">
         <div className="field">
           <label>{isKo ? '문의 유형' : 'Category'}</label>
           <select value={form.category} onChange={upd('category')}>
@@ -572,15 +588,15 @@ function InquiryForm({ lang, c }) {
           <label>{isKo ? '제목 *' : 'Subject *'}</label>
           <input value={form.subject} onChange={upd('subject')} required />
         </div>
-      </div>
+      </div>}
       <div className="field">
-        <label>{isKo ? '내용 * (10자 이상)' : 'Message * (min 10 chars)'}</label>
-        <textarea rows="6" value={form.body} onChange={upd('body')} required minLength={10} />
+        <label htmlFor="inq-body">{pilot ? (isKo?'추가 요청 (선택)':'Additional notes (optional)') : isKo ? '내용 * (10자 이상)' : 'Message * (min 10 chars)'}</label>
+        <textarea id="inq-body" rows={pilot?3:6} value={form.body} onChange={upd('body')} required={!pilot} minLength={pilot?undefined:10} />
       </div>
       {err && <div role="alert" style={{padding:'8px 12px',background:'var(--state-danger-bg)',color:'var(--state-danger)',borderRadius:8,fontSize:14,marginTop:8}}>{err}</div>}
       <div className="form-actions" style={{marginTop:20,justifyContent:'flex-end',display:'flex',gap:8}}>
         <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy ? (isKo ? '제출 중…' : 'Sending…') : (isKo ? '문의 보내기' : 'Send message')}
+          {busy ? (isKo ? '제출 중…' : 'Sending…') : pilot ? c.company[lang].apply : (isKo ? '문의 보내기' : 'Send message')}
         </button>
       </div>
     </form>

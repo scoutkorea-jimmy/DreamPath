@@ -207,13 +207,15 @@ function Nav({ view, go, lang, setLang, c }) {
         </div>
 
         <div className="nav-right">
-          <button className="kdp-lang" type="button" lang={isKo?'en':'ko'} onClick={() => {
-            const next = isKo ? 'en' : 'ko';
+          <div className="kdp-lang" role="group" aria-label={isKo?'언어 선택':'Language'}>
+            {['ko','en'].map(next=><button type="button" key={next} lang={next} aria-pressed={next===lang} onClick={() => {
+            if (next === lang) return;
             setLang(next);
             const url = new URL(location.href);
             url.searchParams.set('lang',next);
             history.replaceState(history.state,'',url);
-          }}>{isKo ? 'English' : '한국어'}</button>
+            }}>{next==='ko'?'한국어':'English'}</button>)}
+          </div>
           {themeControls}
           {auth.ready && !auth.user && (
             <>

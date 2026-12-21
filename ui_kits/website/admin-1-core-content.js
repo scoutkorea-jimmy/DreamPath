@@ -2299,7 +2299,7 @@
       programs:'사업 영역 제목',dreamTitle:'Dream Path 제목',dreamText:'사업 설명',dreamLink:'사업 버튼 문구'
     };
     const links = service ? {email:'기관 문의 이메일',trial:'수업 체험 URL',university:'대학 소개서 PDF',center:'센터 소개서 PDF'} : {};
-    const images = service ? {setuArt:'SetuKOR 삽화',englishScreen:'영어 화면',koreanScreen:'한국어 화면'} :
+    const images = service ? {setuArt:'SetuKOR 삽화',desktopKo:'PC · 한국어',desktopEn:'PC · English',koreanScreen:'모바일 · 한국어',englishScreen:'모바일 · English'} :
       {illustration:'회사 홈 대표 그림',dreamArt:'Dream Path 삽화'};
     const defaults=window.DreamPathContent.DEFAULT.company;
     return <>

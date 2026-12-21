@@ -2386,8 +2386,11 @@ body {
 .kdp-application { align-items:start; grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
 .kdp-application .apply-card { width:100%; margin:0; min-width:0; }
 .kdp-application input,.kdp-application select { min-width:0; }
-.kdp .btn,.kdp-lang { min-height:48px; white-space:normal; text-align:center; }
-.kdp-lang { min-width:56px; color:var(--brand-text); font-weight:650; cursor:pointer; border:none; background:none; }
+.kdp .btn { min-height:48px; white-space:normal; text-align:center; }
+.kdp-lang { display:flex; background:var(--bg-muted); border-radius:24px; padding:2px; border:1px solid var(--border-subtle); }
+.kdp-lang button { font:inherit; font-weight:650; font-size:13px; white-space:nowrap; border:0; cursor:pointer; color:var(--fg-secondary); background:none; padding:0 10px; min-height:40px; border-radius:22px; }
+.kdp-lang button[aria-pressed=true] { color:var(--fg-on-fill); background:var(--scouting-purple); }
+.kdp-lang button:focus-visible {outline:2px solid var(--fg-link);outline-offset:2px}
 .kdp-actions {display:flex; flex-wrap:wrap; gap:16px; margin-top:28px}
 .kdp-hero .btn-outline { color:var(--fg-on-fill); border:1px solid var(--soft-lavender); background:transparent; }
 .kdp-hero .btn-outline:hover {background:var(--scouting-purple)}
@@ -2398,9 +2401,14 @@ body {
 .kdp-grid article p { clear:both; padding-top:12px; }
 .kdp-band { background:var(--bg-muted); }
 .kdp-mail { display:flex;align-items:center;min-height:48px;color:var(--fg-link);text-decoration:underline; }
-.kdp-phones { display:flex; gap:5%; align-items:center; justify-content:center; }
-.kdp-phones img { width:44%; border:4px solid var(--midnight-purple); border-radius:22px; }
-.kdp-phones img+img { margin-top:40px; }
+.kdp-devices { position:relative; width:100%; max-width:640px; margin:auto; padding-bottom:14%; }
+.kdp-devices img { display:block; width:100%; height:auto; }
+.kdp-monitor,.kdp-mobile { background:var(--midnight-purple); box-shadow:0 15px 35px rgba(22,15,65,.13); }
+.kdp-monitor { position:relative; width:86%; padding:1.4% 1.4% 2.4%; border-radius:4% / 5%; }
+.kdp-monitor img { border-radius:1.8% }
+.kdp-monitor::after { content:""; position:absolute; top:99%; left:32%; width:36%; height:18%; background:var(--midnight-purple); clip-path:polygon(27% 0,73% 0,79% 83%,100% 90%,100% 100%,0 100%,0 90%,21% 83%); }
+.kdp-mobile { position:absolute; bottom:0; right:0; width:25%; padding:1%; border-radius:14% / 7%; }
+.kdp-mobile img { border-radius:11% / 5.5% }
 .nav-inner {gap:16px}
 .nav-right {margin-left:auto;gap:8px}
 .nav-links {gap:16px}
@@ -2413,8 +2421,7 @@ body {
   .kdp-split,.kdp-application,.kdp-grid {grid-template-columns:minmax(0,1fr);gap:24px}
   .kdp .container,.kdp-application.container {padding:36px 20px}
   .kdp-hero img {max-height:275px}
-  .kdp-phones {order:2}
-  .kdp-phones img {max-width:215px}
+  .kdp-devices {order:2}
   .kdp-grid article {padding:24px}
   .kdp p:not(.sec-kicker),.kdp ol {font-size:16px}
   .nav-inner {padding:0 20px;gap:4px}
@@ -2437,3 +2444,9 @@ body {
 }
 .mobile-nav-body .theme-toggle {display:flex;width:fit-content;margin-bottom:16px}
 .mobile-nav-body .theme-toggle button {width:48px;height:48px}
+
+@media(max-width:540px){
+  .kdp-lang button {padding:0 7px;font-size:12px}
+  .nav-logo .wm {font-size:14px}
+}
+@media(max-width:460px){.nav-inner:has(.bell-wrap) .nav-logo .wm{display:none}}

@@ -126,6 +126,7 @@
       email: 'partner@koreadreampath.com', trial: 'https://jimmypark.net/setukor',
       university: '/assets/company/university.pdf', center: '/assets/company/center.pdf',
       illustration: '/assets/company/campus.svg', dreamArt: '/assets/company/103.webp', setuArt: '/assets/company/1110.webp',
+      desktopKo: '/assets/company/desktop-ko.png', desktopEn: '/assets/company/desktop-en.png',
       englishScreen: '/assets/company/en.png', koreanScreen: '/assets/company/ko.png', accepting: true,
       ko: {
         title: '한국 대학 수업부터', accent: '일상의 한국어까지',

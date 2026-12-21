@@ -219,9 +219,9 @@ function CompanyPage({c, lang, go, view}) {
   const media = (key, alt='') => companyUrl(data[key]) && <img src={companyUrl(data[key])} alt={alt} loading={key === 'illustration' ? 'eager' : 'lazy'} />;
   const contact = <a className="kdp-mail" href={'mailto:' + email}>{email}</a>;
   const overview = <div className="kdp-split container">
-    <div className="kdp-phones">
-      {media('englishScreen',ko?'영어로 예문 듣기':'Listen to a sentence in English mode')}
-      {media('koreanScreen',ko?'한국어 발음 안내':'Korean pronunciation guide')}
+    <div className="kdp-devices">
+      <div className="kdp-monitor">{media(ko?'desktopKo':'desktopEn',ko?'PC에서 예문 듣기':'Listen to an example on desktop')}</div>
+      <div className="kdp-mobile">{media(ko?'koreanScreen':'englishScreen',ko?'모바일에서 발음 확인하기':'Review the lesson on mobile')}</div>
     </div>
     <div>
       <p className="sec-kicker">SetuKOR</p>

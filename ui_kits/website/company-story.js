@@ -1529,6 +1529,8 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
   }
   listen("scroll", () => drawFlight(), { passive: true });
   listen("resize", () => drawFlight(true));
+  // WebKit can update the breakpoint after the window resize event.
+  mobileFlight.addEventListener("change", () => drawFlight(true), { signal });
   reduceFlight.addEventListener(
     "change",
     () => {

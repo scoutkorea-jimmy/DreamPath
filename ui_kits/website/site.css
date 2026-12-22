@@ -2322,12 +2322,14 @@ body {
 }
 
 .mobile-nav-overlay {
-  position: fixed; inset: 0; z-index: 9000;
+  position: fixed; inset: 0; z-index: 9100;
+  overflow: hidden;
   background: rgba(0,0,0,0.42);
   animation: dp-fade-in 160ms var(--ease-out);
 }
 .mobile-nav-panel {
-  position: fixed; top: 0; right: 0; bottom: 0;
+  overscroll-behavior: contain;
+  position: absolute; top: 0; right: 0; bottom: 0;
   width: min(360px, 100vw);
   background: var(--bg-elevated); color: var(--fg-primary);
   display: flex; flex-direction: column;
@@ -2336,10 +2338,12 @@ body {
   overflow-y: auto;
 }
 .mobile-nav-head {
+  position: sticky; top: 0; z-index: 1; background: var(--bg-elevated);
   display: flex; align-items: center; justify-content: space-between;
   padding: 18px 20px; border-bottom: 1px solid var(--border-hair);
 }
 .mobile-nav-close {
+  display: grid; place-items: center; width: 44px; height: 44px;
   background: none; border: none; cursor: pointer; padding: 8px;
   color: var(--fg-secondary); border-radius: 8px;
 }
@@ -2444,8 +2448,6 @@ body {
   .nav-logo .wm {display:none}
   .kdp-grid article img {float:none;display:block;width:104px}
 }
-.mobile-nav-body .theme-toggle {display:flex;width:fit-content;margin-bottom:16px}
-.mobile-nav-body .theme-toggle button {width:48px;height:48px}
 
 @media(max-width:540px){
   .kdp-lang button {padding:0 7px;font-size:12px}
@@ -2496,3 +2498,20 @@ body {
     --top-button-bottom: 28px;
   }
 }
+
+.mobile-nav-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 20px 16px;
+}
+.mobile-nav-settings .kdp-lang button {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 8px;
+  font-size: 13px;
+}
+.mobile-nav-settings .theme-toggle { display: flex; }
+.mobile-nav-settings .theme-toggle button { width: 44px; height: 44px; }

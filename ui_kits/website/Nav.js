@@ -152,17 +152,43 @@ function Nav({ view, go, lang, setLang, c }) {
   // Mobile slide-in panel state. Opens on hamburger tap; closes on link
   // navigation, on overlay click, or on Esc.
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  React.useEffect(() => {
+  const burgerRef = React.useRef(null);
+  const closeRef = React.useRef(null);
+  React.useLayoutEffect(() => {
     if (!mobileOpen) return;
+    const burger = burgerRef.current;
+    const root = burger.closest('#root');
+    const wasInert = root.inert;
+    root.inert = true;
+    window.lucide?.createIcons();
+    closeRef.current.focus({ preventScroll: true });
     const onKey = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
     document.addEventListener('keydown', onKey);
     // Lock body scroll while the panel is up.
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+      root.inert = wasInert;
+      burger.focus({ preventScroll: true });
+    };
   }, [mobileOpen]);
   function mobileGo(viewId, opts) { setMobileOpen(false); go(viewId, null, opts); }
 
+  const languageControls = (
+    <div className="kdp-lang" role="group" aria-label={isKo ? '언어 선택' : 'Language'}>
+      {['ko', 'en'].map(next => (
+        <button type="button" key={next} lang={next} aria-pressed={next === lang} onClick={() => {
+          if (next === lang) return;
+          setLang(next);
+          const url = new URL(location.href);
+          url.searchParams.set('lang', next);
+          history.replaceState(history.state, '', url);
+        }}>{next === 'ko' ? '한국어' : 'English'}</button>
+      ))}
+    </div>
+  );
   const themeControls = (
           <div className="theme-toggle" role="group" aria-label={isKo ? '테마' : 'Theme'}>
             <button type="button" className={themeChoice === 'light' ? 'on' : ''} onClick={() => setTheme('light')} aria-pressed={themeChoice === 'light'} title={isKo ? '라이트 모드' : 'Light mode'}>
@@ -202,15 +228,7 @@ function Nav({ view, go, lang, setLang, c }) {
         </div>
 
         <div className="nav-right">
-          <div className="kdp-lang" role="group" aria-label={isKo?'언어 선택':'Language'}>
-            {['ko','en'].map(next=><button type="button" key={next} lang={next} aria-pressed={next===lang} onClick={() => {
-            if (next === lang) return;
-            setLang(next);
-            const url = new URL(location.href);
-            url.searchParams.set('lang',next);
-            history.replaceState(history.state,'',url);
-            }}>{next==='ko'?'한국어':'English'}</button>)}
-          </div>
+          {languageControls}
           {themeControls}
           {auth.ready && !auth.user && (
             <>
@@ -305,6 +323,7 @@ function Nav({ view, go, lang, setLang, c }) {
           {/* Hamburger — only visible below 900px (CSS-driven). */}
           <button
             type="button"
+            ref={burgerRef}
             className="nav-burger"
             aria-label={isKo ? '메뉴 열기' : 'Open menu'}
             aria-expanded={mobileOpen}
@@ -314,18 +333,21 @@ function Nav({ view, go, lang, setLang, c }) {
         </div>
       </div>
 
-      {/* Mobile slide-in panel — mirrors the desktop MENU structure. */}
-      {mobileOpen && (
+      {/* Keep the fixed drawer outside the filtered header’s containing block. */}
+      {mobileOpen && ReactDOM.createPortal(
         <div className="mobile-nav-overlay" onClick={() => setMobileOpen(false)} role="presentation">
           <div className="mobile-nav-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={isKo ? '주요 메뉴' : 'Primary navigation'}>
             <div className="mobile-nav-head">
               <strong style={{fontFamily:'var(--font-en)',fontSize:18,letterSpacing:'-0.01em'}}>{c.brand.wordmark_mark || 'KoreaDream'}<span style={{color:'var(--scouting-purple)'}}>{c.brand.wordmark_accent || 'Path'}</span></strong>
-              <button type="button" className="mobile-nav-close" onClick={() => setMobileOpen(false)} aria-label={isKo ? '메뉴 닫기' : 'Close menu'}>
+              <button type="button" ref={closeRef} className="mobile-nav-close" onClick={() => setMobileOpen(false)} aria-label={isKo ? '메뉴 닫기' : 'Close menu'}>
                 <i data-lucide="x" width="22" height="22" strokeWidth="2" aria-hidden="true"></i>
               </button>
             </div>
             <div className="mobile-nav-body">
-              {themeControls}
+              <div className="mobile-nav-settings">
+                {languageControls}
+                {themeControls}
+              </div>
               {auth.ready && auth.user && <button type="button" className="mobile-nav-link" onClick={()=>mobileGo('apply')}>{isKo?'지원하기':'Apply'}</button>}
               {MENU.map((item, i) => {
                 if (item.children) {
@@ -368,7 +390,8 @@ function Nav({ view, go, lang, setLang, c }) {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </nav>
   );

@@ -1905,7 +1905,11 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
       const mark = document.createElement("span");
       mark.className = "counter";
       mark.setAttribute("aria-hidden", "true");
-      mark.innerHTML = "0" + scenes.length + " <i></i> 08";
+      mark.style.setProperty("--leg", scenes.length - 1);
+      mark.innerHTML = "0" + scenes.length + ' <i><svg viewBox="-6 -12 42 24" focusable="false">' +
+        '<g stroke="#533451" stroke-width=".8" stroke-linejoin="round">' +
+        '<path fill="#ffe1bf" d="M-5 -11 35 0 1 -2Z"/><path fill="#cb865e" d="M1 -2 35 0 -1 4Z"/>' +
+        '<path fill="#fff8ef" d="M2 -1 35 0 8 10Z"/></g></svg></i> 08';
       page.append(mark);
       return page;
     }

@@ -4323,3 +4323,37 @@ body:has(dialog[open]) {
     transform: translateX(calc(-12px * var(--k)));
   }
 }
+
+.counter i svg { display: none; }
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .chapter .counter i {
+    /* Each chapter advances one eighth of the same route. */
+    --flown: calc((var(--leg) + var(--p)) / 8);
+    --plane: 28px;
+    --tail: calc((100% - var(--plane)) * var(--flown));
+    position: relative;
+    width: min(42vw, 220px, calc(100vw - var(--story-inset) - 212px));
+    background: none;
+    clip-path: none;
+  }
+  .chapter .counter i::before,
+  .chapter .counter i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    border-radius: 1px;
+  }
+  .chapter .counter i::before { opacity: .28; }
+  .chapter .counter i::after { width: calc(var(--tail) + 4px); }
+  .chapter .counter i svg {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    width: var(--plane);
+    top: 50%;
+    left: var(--tail);
+    transform: translateY(-50%);
+    filter: drop-shadow(0 1px 2px rgb(3 16 50 / 25%));
+  }
+}

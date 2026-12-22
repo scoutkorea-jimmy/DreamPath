@@ -1365,11 +1365,14 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
   }
   let drawFlight = () => {},
     frame = 0,
+    flightSize,
     observer;
+  const mobileFlight = matchMedia("(max-width: 760px)");
   const reduceFlight = matchMedia("(prefers-reduced-motion: reduce)");
   function mountFlight() {
     cancelAnimationFrame(frame);
     frame = 0;
+    flightSize?.disconnect();
     observer?.disconnect();
     const run = root.querySelector(".runway");
     const intro = root.querySelector(".intro .wrap");
@@ -1424,18 +1427,22 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
       jet = run.querySelector("#jet"),
       trail = run.querySelector("#arc"),
       cue = run.querySelector(".cue");
-    let span = 1,
+    const nav = document.querySelector("nav.nav");
+    let start = 0,
+      span = 1,
       t = 0,
       target = 0,
       last = 0;
     function paint() {
-      const phone = innerWidth <= 760,
-        x0 = phone ? 1150 : 1100,
-        y0 = phone ? 450 : 439;
+      const phone = mobileFlight.matches,
+        x0 = phone ? 1030 : 1100,
+        y0 = phone ? 450 : 439,
+        rise = phone ? 150 : 170,
+        bend = phone ? 170 : 235;
       const x = x0 + 1010 * t,
-        y = y0 - 170 * t - 235 * t * t;
-      const angle = 12 - (Math.atan((170 + 470 * t) / 1010) * 180) / Math.PI;
-      const scale = (phone ? 1.03 : 1.02) * (1 - 0.49 * t);
+        y = y0 - rise * t - bend * t * t;
+      const angle = 12 - (Math.atan((rise + 2 * bend * t) / 1010) * 180) / Math.PI;
+      const scale = (phone ? 0.86 : 1.02) * (1 - 0.49 * t);
       jet.setAttribute(
         "transform",
         "translate(" +
@@ -1465,7 +1472,7 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
           " Q " +
           (x0 + 505 * t) +
           " " +
-          (y0 - 85 * t) +
+          (y0 - (rise / 2) * t) +
           " " +
           x +
           " " +
@@ -1483,11 +1490,26 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
       frame = t !== target ? requestAnimationFrame(tick) : 0;
     }
     drawFlight = (resize = false) => {
-      if (resize) span = Math.max(1, run.offsetHeight - hero.offsetHeight);
+      const phone = mobileFlight.matches;
+      if (resize) {
+        start = 0;
+        if (phone) {
+          const header = nav?.offsetHeight ?? 0;
+          run.parentElement.style.setProperty("--nav-height", header + "px");
+          // When enlarged text needs more than a screen, reveal the
+          // skyline first. Only count the distance the hero stays pinned.
+          const excess = Math.max(0, hero.offsetHeight + header - innerHeight);
+          run.style.setProperty("--excess", excess + "px");
+          start = run.getBoundingClientRect().top + scrollY - header + excess;
+        }
+        const overlap = phone ? -parseFloat(getComputedStyle(run).marginBottom) : 0;
+        span = Math.max(1, run.offsetHeight - hero.offsetHeight - overlap);
+      }
       target = reduceFlight.matches
         ? 0
-        : Math.min(1, Math.max(0, scrollY / span));
-      if (resize || reduceFlight.matches || scrollY > span + 120) {
+        : Math.min(1, Math.max(0, (scrollY - start) / span));
+      if (phone && !resize && t === target) return;
+      if (phone || resize || reduceFlight.matches || scrollY > span + 120) {
         cancelAnimationFrame(frame);
         frame = 0;
         t = target;
@@ -1497,6 +1519,12 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
         frame = requestAnimationFrame(tick);
       }
     };
+    // Re-measure after shadow styles and fonts settle or copy wraps.
+    flightSize = new ResizeObserver(() => {
+      if (mobileFlight.matches) drawFlight(true);
+    });
+    flightSize.observe(hero);
+    if (nav) flightSize.observe(nav);
     drawFlight(true);
   }
   listen("scroll", () => drawFlight(), { passive: true });
@@ -1962,12 +1990,29 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
     for (const st of [scenes[4], scenes[6], scenes[7]])
       st.firstChild.prepend(line.cloneNode(true));
     let raf = 0;
+    const header = document.querySelector("nav.nav");
+    const holds = new Map();
     function frame() {
       raf = 0;
       const h = innerHeight;
+      const phone = mobileFlight.matches;
+      const top = phone ? (header?.offsetHeight ?? 0) : 0;
       for (const st of scenes) {
         const r = st.getBoundingClientRect();
         if (r.bottom < -100 || r.top > h + 100) continue;
+        if (phone) {
+          // Start the reveal as each scene enters. Finish while pinned,
+          // or during natural reading for content taller than the viewport.
+          const entry = (h - top) * 0.55;
+          const hold = st.classList.contains("tall")
+            ? Math.min(entry, Math.max(0, r.height - (h - top)))
+            : (holds.get(st) ?? 0);
+          const progress = reduceFlight.matches ? 1
+            : Math.min(1, Math.max(0, (top + entry - r.top) / Math.max(1, entry + hold)));
+          st.style.setProperty("--p", progress.toFixed(4));
+          st.style.setProperty("--k", (1 - progress).toFixed(4));
+          continue;
+        }
         const p = reduceFlight.matches
           ? 1
           : Math.max(
@@ -1995,24 +2040,30 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
     function schedule() {
       if (!raf) raf = requestAnimationFrame(frame);
     }
-    const watcher = new ResizeObserver((entries) => {
-      for (const it of entries)
-        it.target.parentElement.classList.toggle(
-          "tall",
-          it.target.offsetHeight > innerHeight + 2,
-        );
+    function measureScenes() {
+      const phone = mobileFlight.matches;
+      const available = innerHeight - (phone ? (header?.offsetHeight ?? 0) : 0);
+      for (const scene of scenes)
+        scene.classList.toggle("tall", scene.firstChild.offsetHeight > available + 2);
+      if (phone) {
+        for (const scene of scenes) {
+          const margin = parseFloat(getComputedStyle(scene).marginBottom);
+          holds.set(scene, scene.offsetHeight - scene.firstChild.offsetHeight + margin);
+        }
+      }
       schedule();
-    });
+    }
+    const watcher = new ResizeObserver(measureScenes);
     scenes.forEach((s) => watcher.observe(s.firstChild));
     listen("scroll", schedule, { passive: true });
-    listen("resize", schedule);
-    reduceFlight.addEventListener("change", schedule);
+    listen("resize", measureScenes);
+    reduceFlight.addEventListener("change", measureScenes);
     resetScenes = () => {
       watcher.disconnect();
       cancelAnimationFrame(raf);
       removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
-      reduceFlight.removeEventListener("change", schedule);
+      removeEventListener("resize", measureScenes);
+      reduceFlight.removeEventListener("change", measureScenes);
     };
     frame();
   }
@@ -2185,6 +2236,7 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
   }
   return () => {
     controller.abort();
+    flightSize?.disconnect();
     observer?.disconnect();
     cancelAnimationFrame(frame);
     resetScenes();

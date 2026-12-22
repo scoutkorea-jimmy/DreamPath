@@ -4097,18 +4097,35 @@ body:has(dialog[open]) {
     font-size: 14px;
     padding-inline: 14px;
   }
+  .institutionScene .pathView .canvas {
+    --phone-width: min(41vw, clamp(94px, 47svh - 238px, 198px));
+    display: grid;
+    grid-template-columns: var(--phone-width) minmax(0, 1fr);
+    column-gap: clamp(14px, 5vw, 28px);
+    text-align: left;
+  }
   .institutionScene .pathView .sample {
-    gap: 6%;
-    justify-content: center;
+    display: contents;
   }
   .institutionScene .sample img {
-    width: min(38%, 16svh, 174px);
-    border-width: 5px;
-    border-radius: 18px;
+    /* The source is a partial screen. Fit it between the camera and home bar. */
+    grid-row: 1 / 3;
+    width: 100%;
+    max-width: none;
+    height: calc(var(--phone-width) * 2.05);
+    object-fit: contain;
+    object-position: center 42%;
+    border-width: clamp(3px, 1.1vw, 5px);
+    border-radius: 15% / 7.32%;
+    background:
+      radial-gradient(ellipse 3% 1.46% at 50% 5%, #081536 90%, transparent),
+      linear-gradient(#081536 0 0) center 97% / 33% 1% no-repeat,
+      #f7f9ff;
   }
   .institutionScene .sample div {
-    width: 54%;
-    max-width: 54%;
+    align-self: end;
+    width: auto;
+    max-width: none;
   }
   .institutionScene .sample div b {
     font-size: clamp(17px, 4.7vw, 22px);
@@ -4121,7 +4138,9 @@ body:has(dialog[open]) {
     text-wrap: pretty;
   }
   .institutionScene .canvas small {
-    margin-top: 12px;
+    align-self: start;
+    text-align: left;
+    margin: 14px 0 0;
     font-size: 12px;
     line-height: 1.4;
   }

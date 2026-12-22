@@ -1434,16 +1434,37 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
       t = 0,
       target = 0,
       last = 0;
+    const faces = [...jet.querySelectorAll("polygon")];
+    const desktopFaces = faces.map((face) => face.getAttribute("points"));
+    let mobileShape = false, landscape = false, fit = 1;
+    function bankPlane(progress) {
+      // Project a folded sheet around its longitudinal axis. The back
+      // of the keel straddles the trail, and every face shares the nose.
+      const roll = (36 + 16 * Math.sin(Math.PI * progress)) * Math.PI / 180;
+      const c = Math.cos(roll), s = Math.sin(roll);
+      const point = (across, down) =>
+        0.52 * (across * c - down * s) + "," + (across * s + down * c);
+      const edge = [point(-236, -58), point(0, -58), point(0, 58),
+        point(46, -58), point(282, -58)];
+      faces.forEach((face, i) =>
+        face.setAttribute("points", "668,0 " + edge[i] + " " + edge[i + 1]));
+    }
     function paint() {
       const phone = mobileFlight.matches,
-        x0 = phone ? 1030 : 1100,
-        y0 = phone ? 450 : 439,
-        rise = phone ? 150 : 170,
-        bend = phone ? 170 : 235;
-      const x = x0 + 1010 * t,
+        x0 = landscape ? 1220 : phone ? 1030 : 1100,
+        travel = landscape ? 820 : 1010,
+        lead = landscape ? 190 : 500,
+        y0 = phone ? 450 - 58 * fit : 439,
+        rise = phone ? 268 * fit : 170,
+        bend = phone ? 148 * fit : 235;
+      const x = x0 + travel * t,
         y = y0 - rise * t - bend * t * t;
-      const angle = 12 - (Math.atan((rise + 2 * bend * t) / 1010) * 180) / Math.PI;
-      const scale = (phone ? 0.86 : 1.02) * (1 - 0.49 * t);
+      const angle = (phone ? 0 : 12) - (Math.atan((rise + 2 * bend * t) / travel) * 180) / Math.PI;
+      const scale = (phone ? 0.86 * fit : 1.02) * (1 - 0.49 * t);
+      if (phone) bankPlane(t);
+      else if (mobileShape)
+        faces.forEach((face, i) => face.setAttribute("points", desktopFaces[i]));
+      mobileShape = phone;
       jet.setAttribute(
         "transform",
         "translate(" +
@@ -1459,19 +1480,19 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
       trail.setAttribute(
         "d",
         "M " +
-          (x0 - 500) +
+          (x0 - lead) +
           " " +
-          (y0 + 88) +
+          (y0 + (phone ? 88 * fit * lead / 500 : 88)) +
           " Q " +
-          (x0 - 230) +
+          (x0 - lead * 0.46) +
           " " +
-          (y0 + 39) +
+          (y0 + (phone ? lead * 0.46 * rise / travel : 39)) +
           " " +
           x0 +
           " " +
           y0 +
           " Q " +
-          (x0 + 505 * t) +
+          (x0 + travel * t / 2) +
           " " +
           (y0 - (rise / 2) * t) +
           " " +
@@ -1494,6 +1515,7 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
       const phone = mobileFlight.matches;
       if (resize) {
         start = 0;
+        landscape = phone && innerWidth >= innerHeight;
         if (phone) {
           const header = nav?.offsetHeight ?? 0;
           run.parentElement.style.setProperty("--nav-height", header + "px");
@@ -1502,6 +1524,12 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
           const excess = Math.max(0, hero.offsetHeight + header - innerHeight);
           run.style.setProperty("--excess", excess + "px");
           start = run.getBoundingClientRect().top + scrollY - header + excess;
+          // Reserve the button clearance once per layout, in SVG units.
+          const air = jet.ownerSVGElement.getBoundingClientRect();
+          const buttonBottom = hero.querySelector(".actions").getBoundingClientRect().bottom;
+          const room = air.top + air.height * 450 / 820 - buttonBottom - 14;
+          // In landscape, the copy occupies the left side instead.
+          fit = landscape ? 0.85 : Math.max(0.35, Math.min(1, room / (air.width * 500 / 1920)));
         }
         const overlap = phone ? -parseFloat(getComputedStyle(run).marginBottom) : 0;
         span = Math.max(1, run.offsetHeight - hero.offsetHeight - overlap);

@@ -2488,3 +2488,11 @@ body {
   .nav-links{display:none}
   .nav-burger{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px}
 }
+
+/* Keep both floating actions in the mobile story footer. */
+@media (max-width: 760px) {
+  .story-home {
+    --top-button-right: 88px;
+    --top-button-bottom: 28px;
+  }
+}

@@ -255,7 +255,8 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
       "<br>" +
       field("storyAccent") +
       "</h1><p>" +
-      field("storyIntro") +
+      // Keep words separated when the mobile layout hides English line breaks.
+      (lang === "en" ? field("storyIntro").replaceAll("<br>", " <br>") : field("storyIntro")) +
       "</p>" +
       actions(
         btn("#institutions", t("기관 도입 안내", "For institutions")),
@@ -2055,6 +2056,17 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
       }
       schedule();
     }
+    // Expanding a service can unpin the chapter. Resolve its layout before
+    // bringing the details and their toggle back into the reading area.
+    services.addEventListener("click", (event) => {
+      const toggle = event.target.closest(".expand");
+      if (!mobileFlight.matches || !toggle) return;
+      measureScenes();
+      toggle.closest(".offerBox").scrollIntoView({
+        block: "nearest",
+        behavior: "instant",
+      });
+    }, { signal });
     const watcher = new ResizeObserver(measureScenes);
     scenes.forEach((s) => watcher.observe(s.firstChild));
     listen("scroll", schedule, { passive: true });

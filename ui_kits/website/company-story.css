@@ -2301,6 +2301,7 @@ body:has(dialog[open]) {
   #bodyarea {
     --stage: calc(100dvh - var(--nav-height, 73px));
     --overlap: 48svh;
+    --story-inset: clamp(16px, 5.5vw, 32px);
   }
   .runway {
     isolation: isolate;
@@ -2316,36 +2317,52 @@ body:has(dialog[open]) {
       transparent calc(100% - var(--sky) * .68));
   }
   .runway .mast .wrap {
+    width: calc(100% - 2 * var(--story-inset));
     min-height: var(--stage);
     padding: 18px 0 var(--sky);
   }
   .runway .mast h1 {
     font-size: min(9.2vw, 5.4svh);
-    word-spacing: .08em;
+    letter-spacing: -.025em;
+    line-height: 1.22;
+  }
+  :host([lang="en"]) .runway .mast h1 {
+    font-size: min(8.45vw, 5.4svh);
+    font-weight: 700;
+    letter-spacing: .018em;
+    word-spacing: .05em;
+    line-height: 1.25;
   }
   .runway .mast .tag {
     margin-bottom: clamp(8px, 1.6svh, 20px);
   }
   .runway .mast p {
     margin: clamp(10px, 2svh, 22px) 0;
-    line-height: 1.48;
+    line-height: 1.55;
+    letter-spacing: normal;
     max-width: 100%;
+    text-wrap: pretty;
   }
   .runway .mast .actions {
     margin-top: 0;
   }
+  .runway .mast .btn {
+    padding-inline: clamp(8px, 3vw, 16px);
+    min-height: 44px;
+  }
   .runway .air {
     /* Anchor the SVG tail (450 / 820) to the skyline. */
-    bottom: calc(var(--sky) * .48);
+    bottom: calc(var(--sky) * var(--tail-position, .56));
     transform: translateY(45.12%);
   }
   .runway .cue {
     display: block;
     bottom: 64px;
-    left: 4%;
+    left: var(--story-inset);
     font-size: 12px;
   }
   .runway .jump {
+    left: var(--story-inset);
     min-height: 44px;
     bottom: 8px;
   }
@@ -2357,6 +2374,7 @@ body:has(dialog[open]) {
 @media (max-width: 760px) and (max-height: 700px) {
   .runway {
     --sky: max(180px, calc(var(--stage) * .43));
+    --tail-position: .48;
   }
   .runway .mast .btn {
     padding: 10px 8px;
@@ -3842,24 +3860,46 @@ body:has(dialog[open]) {
 
 /* Mobile chapters share the viewport below the sticky navigation. */
 @media (max-width: 760px) {
+  .chapter :is(.wrap, .productCell, .pathView) {
+    width: calc(100% - 2 * var(--story-inset));
+  }
+  .chapter .counter {
+    left: var(--story-inset);
+  }
+  .chapter :is(.narrative, .teamhead, .reach, .field, .teamblock, .offerBox) :is(h2, h3) {
+    letter-spacing: -.02em;
+    line-height: 1.24;
+  }
+  .chapter .narrative p,
+  .chapter .summary,
+  .chapter .field p {
+    letter-spacing: normal;
+    line-height: 1.55;
+  }
+  .storyScene .field :is(.inlineDown, .more) {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .chapter .narrative p,
+  .storyScene .field figcaption {
+    text-wrap: balance;
+  }
   .chapter {
     scroll-margin-top: var(--nav-height, 73px);
   }
   .chapter .screen {
     min-height: var(--stage);
-    padding: 22px 0 54px;
+    padding: 22px 0 88px;
     top: auto;
-  }
-  .storyScene .photoBox {
-    height: clamp(150px, 24svh, 330px);
   }
   .runway .mast .credit {
     right: 16px;
     bottom: 86px;
   }
   .runway .mast:has(.jump[hidden]) .credit {
-    right: 88px;
-    bottom: 22px;
+    left: var(--story-inset);
+    right: auto;
+    bottom: 32px;
   }
   /* The site already provides a floating back-to-top button. */
   .meter:not([hidden]) {
@@ -3901,7 +3941,7 @@ body:has(dialog[open]) {
   .runway .wrap > div {
     width: 58%;
   }
-  .runway .mast h1 {
+  :host([lang]) .runway .mast h1 {
     font-size: min(5vw, 7svh);
   }
   .runway .air {
@@ -3915,5 +3955,350 @@ body:has(dialog[open]) {
   .runway .mast .credit {
     right: 90px;
     bottom: 54px;
+  }
+}
+
+/* Mobile story: keep the reading column and the scene number aligned. */
+@media (max-width: 760px) {
+  .chapter {
+    --scene-gap: clamp(20px, 3svh, 32px);
+    --art-height: min(74vw, 33svh, 360px);
+    --scene-title: clamp(25px, 7vw, 36px);
+    --scene-text: clamp(15px, 3.9vw, 18px);
+    letter-spacing: normal;
+  }
+  .chapter .counter {
+    bottom: 44px;
+    gap: 8px;
+  }
+  .chapter .counter i {
+    width: clamp(50px, 18vw, 108px);
+  }
+  .chapter :is(.narrative, .reach, .field, .illustrated) .tag {
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: .13em;
+    margin: 0 0 12px;
+    padding: 0;
+  }
+  .chapter :is(.field, .teamhead, .pathView) h2 {
+    font-size: var(--scene-title);
+    text-wrap: balance;
+  }
+  .chapter .narrative p {
+    font-size: clamp(16px, 4.35vw, 20px);
+    line-height: 1.45;
+    margin: 10px 0;
+  }
+  .chapter :is(.summary, .field p) {
+    font-size: var(--scene-text);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .chapter .summary {
+    max-width: 36em;
+  }
+  .chapter .narrative strong,
+  .chapter .productCell .dual :is(strong, .watch) {
+    min-height: 48px;
+    font-size: 14px;
+    padding: 10px clamp(10px, 3vw, 18px);
+    justify-content: center;
+    text-align: center;
+  }
+  .chapter .productCell .dual,
+  .chapter .pathView .narrative strong {
+    margin-top: 20px;
+  }
+  .chapter .productCell .dual {
+    gap: 10px;
+  }
+
+  /* Company introduction */
+  .storyScene .field figure {
+    margin-bottom: 18px;
+  }
+  .storyScene .field .photoBox {
+    height: clamp(138px, 22.5svh, 320px);
+    border-radius: 16px;
+  }
+  .storyScene .photoBox img {
+    object-fit: cover;
+    object-position: center 45%;
+  }
+  .storyScene .field figcaption {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 8px;
+    color: #d6e1ff;
+  }
+  .storyScene .field h2 {
+    font-size: clamp(21px, 6.25vw, 34px);
+  }
+  .storyScene .field p {
+    margin: 10px 0;
+  }
+  .storyScene .field :is(.inlineDown, .more) {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 0;
+    line-height: 1.35;
+  }
+
+  /* Program artwork and lesson controls */
+  .chapter .productCell .showitem,
+  .chapter .pathView > a {
+    gap: var(--scene-gap);
+  }
+  .chapter .productCell .narrative h2 {
+    font-size: clamp(34px, 9.6vw, 52px);
+    line-height: 1.14;
+  }
+  .dreamScene .showitem figure,
+  .partnerScene .pathView .canvas {
+    display: grid;
+    place-items: center;
+    height: var(--art-height);
+    max-width: 100%;
+  }
+  .dreamScene .showitem figure svg,
+  .partnerScene .canvas .networkArt {
+    display: block;
+    width: 100%;
+    height: var(--art-height);
+  }
+  .setuScene .showitem .devices {
+    width: min(100%, 43svh, 485px);
+    margin-inline: auto;
+    align-items: end;
+  }
+  .setuScene .showitem .lessonTray {
+    margin: 4px auto calc(var(--scene-gap) - 14px);
+    gap: 5px;
+    width: 100%;
+  }
+  .setuScene .lessonTray button {
+    min-width: 44px;
+    font-size: 12px;
+    padding: 6px clamp(5px, 1.8vw, 11px);
+  }
+  .setuScene .lessonTray button:last-child {
+    width: 44px;
+  }
+
+  /* Institutional sample and partnerships */
+  .institutionScene .demoSwitch {
+    margin-bottom: 16px;
+  }
+  .institutionScene .demoSwitch .chip {
+    min-height: 44px;
+    font-size: 14px;
+    padding-inline: 14px;
+  }
+  .institutionScene .pathView .sample {
+    gap: 6%;
+    justify-content: center;
+  }
+  .institutionScene .sample img {
+    width: min(38%, 16svh, 174px);
+    border-width: 5px;
+    border-radius: 18px;
+  }
+  .institutionScene .sample div {
+    width: 54%;
+    max-width: 54%;
+  }
+  .institutionScene .sample div b {
+    font-size: clamp(17px, 4.7vw, 22px);
+    line-height: 1.3;
+  }
+  .institutionScene .sample div p {
+    font-size: clamp(14px, 3.85vw, 18px);
+    line-height: 1.5;
+    margin-top: 8px;
+    text-wrap: pretty;
+  }
+  .institutionScene .canvas small {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .pathView .narrative p {
+    margin-bottom: 0;
+  }
+  .chapter .pathView .narrative h2 {
+    font-size: clamp(26px, 7.2vw, 40px);
+  }
+
+  /* Services and team directories */
+  .chapter .teamhead {
+    margin-bottom: 18px;
+    gap: 12px;
+    align-items: center;
+  }
+  .chapter .teamhead a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .offerScene .triptych {
+    --thumb: clamp(76px, 24vw, 132px);
+    gap: 0;
+  }
+  .offerScene .triptych .offerBox {
+    padding: 16px 0 6px;
+    scroll-margin-block: calc(var(--nav-height, 73px) + 10px) 92px;
+    border-top: 1px solid rgb(255 255 255 / 23%);
+  }
+  .offerScene .triptych .offerBox > a {
+    grid-template-columns: var(--thumb) 1fr;
+    gap: 5px 16px;
+  }
+  .offerScene .triptych .offerBox figure img {
+    width: 100%;
+  }
+  .offerScene .triptych .offerBox h3 {
+    font-size: clamp(17px, 4.7vw, 22px);
+    line-height: 1.3;
+  }
+  .offerScene .triptych .offerBox p {
+    font-size: clamp(14px, 3.8vw, 17px);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .offerScene .triptych .offerBox .expand {
+    padding: 8px 0 8px calc(var(--thumb) + 16px);
+    margin: 0;
+    border: none;
+  }
+  .peopleScene .teamblock .people {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    gap: 0;
+  }
+  .peopleScene .teamblock .person {
+    --row-pad: clamp(10px, 1.45svh, 18px);
+    grid-template-columns: clamp(46px, 13.5vw, 66px) 1fr;
+    gap: 14px;
+    padding: var(--row-pad) 26px var(--row-pad) 0;
+  }
+  .peopleScene .person + .person {
+    border-top: 1px solid rgb(20 39 94 / 10%);
+    border-radius: 0;
+  }
+  .peopleScene .teamblock .person h3 {
+    font-size: clamp(16px, 4.35vw, 20px);
+    letter-spacing: -.01em;
+  }
+  .peopleScene .teamblock .person b {
+    margin-top: 3px;
+    line-height: 1.4;
+    font-size: clamp(14px, 3.65vw, 16px);
+    text-wrap: pretty;
+  }
+  .peopleScene .longArc {
+    opacity: .14;
+  }
+
+  /* Contact: keep the text above the skyline. */
+  .endScene .cityEnd {
+    background-position: 70% center;
+  }
+  .endScene .cityEnd:after {
+    background: linear-gradient(180deg, #041536e6 0%, #041536bb 44%, #04153625 81%, #041536ad);
+  }
+  .endScene .reach .wrap {
+    padding-bottom: 12svh;
+  }
+  .endScene .reach h2 {
+    font-size: clamp(32px, 9.1vw, 52px);
+    line-height: 1.18;
+    margin-bottom: 20px;
+    text-wrap: balance;
+  }
+  .endScene .reach .wrap > div:first-child > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: clamp(15px, 4.25vw, 20px);
+  }
+  .endScene .reach .copyMail {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-left: 10px;
+    text-underline-offset: 4px;
+  }
+  .endScene .reach .actions {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    max-width: 460px;
+    margin-top: 20px;
+    gap: 10px;
+  }
+  .endScene .reach .btn {
+    min-height: 48px;
+    font-size: clamp(13px, 3.4vw, 16px);
+    padding: 10px 6px;
+    text-align: center;
+    text-wrap: balance;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .chapter .productCell .dual :is(strong, .watch) {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .chapter .productCell .dual {
+    gap: 8px;
+  }
+  .endScene .reach .actions {
+    grid-template-columns: 1fr;
+    max-width: 285px;
+  }
+  .storyScene .field .photoBox {
+    height: max(132px, 20svh);
+  }
+  .storyScene .field h2 {
+    font-size: max(19px, 6vw);
+  }
+}
+@media (max-width: 350px) {
+  .setuScene .showitem .lessonTray {
+    display: grid;
+    grid-template-columns: 1fr 1fr 44px;
+  }
+  .setuScene .lessonTray button:last-child {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+  .endScene .reach .copyMail {
+    display: flex;
+    margin-left: 0;
+  }
+  .institutionScene .demoSwitch .chip {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .chapter .counter i {
+    width: 44px;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .chapter .narrative,
+  .chapter .teamhead,
+  .endScene .reach .wrap,
+  .offerScene .triptych .offerBox {
+    transform: translateY(calc(24px * var(--k)));
+  }
+  .peopleScene .ambassadors {
+    transform: translateX(calc(12px * var(--k)));
+  }
+  .peopleScene .leaders {
+    transform: translateX(calc(-12px * var(--k)));
   }
 }

@@ -39,7 +39,7 @@ function BackToTop({ lang, hidden }) {
       aria-label={label}
       title={label}
       style={{
-        position: 'fixed', right: 20, bottom: 96, zIndex: 9000,
+        position: 'fixed', right: 'var(--top-button-right, 20px)', bottom: 'var(--top-button-bottom, 96px)', zIndex: 9000,
         width: 48, height: 48, borderRadius: '50%',
         background: 'var(--bg-elevated)',
         color: 'var(--brand-text)',

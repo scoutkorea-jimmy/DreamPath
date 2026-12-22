@@ -4090,6 +4090,8 @@ body:has(dialog[open]) {
 
   /* Institutional sample and partnerships */
   .institutionScene .demoSwitch {
+    /* Move only the switch, keeping the phone and the scene height fixed. */
+    top: clamp(-24px, 88px - 10svh, -12px);
     margin-bottom: 16px;
   }
   .institutionScene .demoSwitch .chip {

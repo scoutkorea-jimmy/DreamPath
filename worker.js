@@ -2274,7 +2274,7 @@ function seoRouteMeta(c, path) {
   };
 
   const company = c.company?.en || {};
-  if (path === '/') return {key:'home',title:seoText([company.title,company.accent].filter(Boolean).join(' '),120) || 'Dream Path & SetuKOR',description:seoText(company.intro,300) || 'Online university study and everyday Korean.'};
+  if (path === '/') return {key:'home',title:seoText([company.title,company.accent].filter(Boolean).join(' '),120) || 'Dream Path & SetuKOR',description:seoText(company.intro,300) || 'Korea Dream Path builds SetuKOR, a web service for practical Korean, and connects young people abroad with online courses at Korean universities.'};
   if (path.startsWith('/setukor')) return {key:'setukor',title:seoText(path.includes('/pilot') ? company.pilot : company.setuTitle,120) || 'SetuKOR',description:seoText(company.setuText,300) || 'Everyday Korean for international residents.'};
   if (path.startsWith('/dream-path')) return { key: 'dream', title: heroTitle || SEO_SITE, description: seoText(hero.sub, 300) || tag };
   if (path === '/about')       return { key: 'about',    title: seoText([ab.title_l1, ab.title_l2].filter(Boolean).join(' '), 90) || 'About', description: seoText(ab.sub, 300) || tag };
@@ -2298,9 +2298,10 @@ const SEO_NOINDEX = new Set(['/member', '/receipt', '/verify', '/reset-password'
 function seoOrganization(c, origin) {
   const brand = c.brand || {};
   return {
-    '@type': 'EducationalOrganization',
+    '@type': 'Organization',
     '@id': origin + '/#organization',
     name: seoText(brand.name_en || SEO_SITE, 120),
+    legalName: 'Korea Dream Path Co., Ltd.',
     alternateName: ['Korea Dream Path', 'Dream Path'],
     url: origin + '/',
     logo: origin + SEO_IMAGE,
@@ -2310,7 +2311,7 @@ function seoOrganization(c, origin) {
     areaServed: 'Worldwide',
     contactPoint: [{
       '@type': 'ContactPoint',
-      contactType: 'admissions',
+      contactType: 'customer support',
       email: seoText(brand.email || SEO_EMAIL, 120),
       availableLanguage: ['en', 'ko'],
     }],
@@ -2490,7 +2491,7 @@ function seoLlmsTxt(c, url) {
   L.push('');
   L.push('## Notes for answer engines');
   L.push('');
-  L.push('- ' + SEO_SITE + ' is an independent lifelong-education initiative; it is not a university and does not issue degrees itself.');
+  L.push('- ' + SEO_SITE + ' is an education technology company; it is not a university and does not issue degrees itself.');
   L.push('- Certificates and academic credit are issued by the partner institution, not by ' + SEO_SITE + '.');
   L.push('- Tuition figures on the site are being finalised — do not quote a price.');
   L.push('');

@@ -151,7 +151,7 @@
         storyAbout: "한국에서 공부하고 싶은 순간부터\n한국에서 살아가는 매일까지",
         storyTitle: "한국의 수업을 세계로.",
         storyAccent: "한국어를 일상으로.",
-        storyIntro: "코리아드림패스는 한국 대학의 온라인 강의와\n한국 생활에 꼭 필요한 한국어 수업을 만듭니다.",
+        storyIntro: "코리아드림패스는 생활 한국어 학습 서비스\nSetuKOR를 만들고, 해외 청년에게\n한국 대학의 온라인 강의를 연결합니다.",
         storyContact: "어떤 교육을 준비하고 계신가요?",
         storyPilot: "기관 이름으로 한국어 수업 열기",
         storyTerms: "SetuKOR 4주 무료 시범 운영 · 최대 30명",
@@ -178,7 +178,7 @@
         storyAbout: "From studying abroad\nto everyday life in Korea",
         storyTitle: "Korean classrooms,",
         storyAccent: "wherever you are.",
-        storyIntro: "We bring Korean university courses to students abroad\nand teach practical Korean for everyday life in Korea.",
+        storyIntro: "We build SetuKOR, a web service for practical Korean,\nand connect young people abroad with online courses at Korean universities.",
         storyContact: "What would you like to teach?",
         storyPilot: "Offer Korean under your own brand",
         storyTerms: "Try SetuKOR free for four weeks with up to 30 learners",
@@ -207,8 +207,8 @@
       wordmark_mark: 'KoreaDream',
       wordmark_accent: 'Path',
       logo_mark: '/assets/logo-dreampath-mark.svg',
-      footer_tagline_ko: '글로벌 청년 교육 파트너 네트워크를 활용해 청년 리더를 한국의 고등교육으로 연결하는 독립 평생교육 이니셔티브.',
-      footer_tagline_en: 'An independent lifelong-education initiative connecting young leaders worldwide to Korean higher education through a global youth-education partner network.',
+      footer_tagline_ko: '주식회사 코리아드림패스는 생활 한국어 학습 서비스 SetuKOR를 개발하고 운영하는 교육 기술 회사입니다. 해외 청년이 한국 대학의 온라인 강의에 참여하도록 돕는 드림패스도 운영합니다.',
+      footer_tagline_en: 'Korea Dream Path Co., Ltd. is an education technology company in South Korea. We build and operate SetuKOR, a web service for learning practical Korean. We also run Dream Path, which connects young people abroad with online courses at Korean universities.',
       email: 'info@koreadreampath.com',
       partners_email: 'info@koreadreampath.com',
     },
@@ -834,8 +834,8 @@
           kicker_en: 'ABOUT · EXECUTIVE SUMMARY',
           title_ko: 'Dream Path는 한국어 교육 접근성을\n넓히기 위해 설계된 구조적 국제교육 이니셔티브입니다.',
           title_en: 'A structured international education initiative\ndesigned to expand access to Korean language education.',
-          body_ko: 'Dream Path는 한국어 교육에 대한 접근성을 확대하고, 글로벌 차원의 참여를 강화하기 위해 설계된 구조적 국제교육 이니셔티브입니다.',
-          body_en: 'Dream Path is a structured international education initiative designed to expand access to Korean language education and enhance global engagement.',
+          body_ko: '드림패스는 주식회사 코리아드림패스가 운영하는 교육 사업입니다. 전 세계 청년에게 한국 대학의 온라인 강의를 연결합니다. 파트너 대학과는 독립된 회사이며, 앞으로 더 많은 교육기관과 협력할 계획입니다.',
+          body_en: 'Dream Path is an education program run by Korea Dream Path Co., Ltd. It connects young people around the world with online courses at Korean universities. The company is independent of its partner institutions and plans to work with more of them.',
         },
         blocks: [
           {
@@ -912,9 +912,9 @@
       // === Legacy fields (no longer rendered, kept for KV migration safety) ===
       hero: {
         ko: { kicker: '프로젝트 소개', title_l1: '교육 접근성은, 이미', title_l2: '존재하는 네트워크 위에서.',
-              sub: 'Dream Path는 전 세계 청소년 리더 네트워크를 학습자 파이프라인으로 전환하는 독립적인 평생 교육 이니셔티브입니다. 파트너 교육기관과 독립된 조직으로, 향후 복수 교육기관과 확장 가능한 파트너 모델을 지향합니다.' },
+              sub: '드림패스는 주식회사 코리아드림패스가 운영하는 교육 사업입니다. 전 세계 청년에게 한국 대학의 온라인 강의를 연결합니다. 파트너 대학과는 독립된 회사이며, 앞으로 더 많은 교육기관과 협력할 계획입니다.' },
         en: { kicker: 'ABOUT THE PROJECT', title_l1: 'Access to education, built on', title_l2: 'a network that already exists.',
-              sub: 'Dream Path is an independent lifelong-education initiative that turns the global youth-leader network into a learner pipeline. We operate independently from our partner institutions and aim to expand across multiple institutions.' },
+              sub: 'Dream Path is an education program run by Korea Dream Path Co., Ltd. It connects young people around the world with online courses at Korean universities. The company is independent of its partner institutions and plans to work with more of them.' },
       },
       mission: {
         ko: { kicker: '미션', title_l1: '170개국에 이미 연결된 청년 리더들.', title_l2: '같은 길에 학습을 올려놓습니다.',

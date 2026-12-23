@@ -8,7 +8,7 @@
 
 ## 1. 현재 버전 / 배포
 
-- **버전**: `v01.104.00`
+- **버전**: `v01.104.01`
 - **배포 방식**: `cd ~/Desktop/VS_Code/DreamPath && node rules/tools/deploy.mjs` (자동 모드)
   — preflight → `wrangler deploy` → **배포 후 렌더 스모크**(실제 브라우저, 약 7초)를 묶어서 돈다.
   맨손 `npx wrangler deploy` 는 앞뒤 검사가 통째로 빠진다.
@@ -147,6 +147,10 @@ R2           dreampath-attachments (메일 첨부 + 지원서 PDF)
 ```
 
 ## 3. 이번 라운드(v01.028 ~ v01.057)에 마친 큰 변경
+
+### 2026-12-24 · v01.104.01 회사 소개 문구와 검색용 회사 정보 수정
+- 첫 화면 설명, 하단 회사 소개, 소개 페이지 설명을 SetuKOR를 만들고 운영하는 교육 기술 회사로 바꿨다(ko/en). JSON-LD 는 `Organization` + `legalName`, 첫 화면 meta description 과 llms.txt 소개도 교체. KV `brand.footer_tagline_*` · `about.hero.*.sub` · `about.exec.hero.body_*` 를 코드 기본값과 같게 맞췄다.
+- 소개 페이지 화면은 `about.exec.hero` 를 읽고 `about.hero` 는 검색용으로만 쓰인다. 소개 페이지의 큰 제목은 그대로다.
 
 ### 2026-12-24 · v01.104.00 회사 주소에서 SetuKOR 이용
 - `/setukor` 와 하위 주소를 서비스 바인딩 `SETUKOR` 로 SetuKOR 앱에 전달한다. 대문자 주소는 소문자로 301. 기존 소개 화면은 `/setukor/about` 로 옮겼고 `/setukor/pilot` · `/setukor/overview` 는 그대로다. 관리자·기관 화면은 jimmypark.net 으로 302.

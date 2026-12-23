@@ -432,6 +432,9 @@ body {
 .phead .inner { max-width: 1200px; margin: 0 auto; }
 .phead h1 { font-family: var(--font-kr); font-size: clamp(40px,5vw,64px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.08; margin: 16px 0 20px; }
 .phead h1.en { font-family: var(--font-en); }
+[data-screen-label="About"] .phead :is(h1, p) { word-break: keep-all; }
+/* 휴대폰에서 소개 제목이 한 단어만 남는 줄 없이 꺾이도록 화면 너비에 맞춘다 */
+@media (max-width: 480px) { [data-screen-label="About"] .phead h1 { font-size: 8.7vw; } }
 .phead p { font-size: 18px; color: var(--fg-secondary); max-width: 680px; line-height: 1.55; margin: 0; }
 
 /* ===== Hero backgrounds (image upload / color picker) — v01.079 =====

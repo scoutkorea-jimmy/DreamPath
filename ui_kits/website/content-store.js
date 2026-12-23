@@ -832,10 +832,10 @@
         hero: {
           kicker_ko: '프로젝트 소개 · Executive Summary',
           kicker_en: 'ABOUT · EXECUTIVE SUMMARY',
-          title_ko: 'Dream Path는 한국어 교육 접근성을\n넓히기 위해 설계된 구조적 국제교육 이니셔티브입니다.',
-          title_en: 'A structured international education initiative\ndesigned to expand access to Korean language education.',
-          body_ko: '드림패스는 주식회사 코리아드림패스가 운영하는 교육 사업입니다. 전 세계 청년에게 한국 대학의 온라인 강의를 연결합니다. 파트너 대학과는 독립된 회사이며, 앞으로 더 많은 교육기관과 협력할 계획입니다.',
-          body_en: 'Dream Path is an education program run by Korea Dream Path Co., Ltd. It connects young people around the world with online courses at Korean universities. The company is independent of its partner institutions and plans to work with more of them.',
+          title_ko: '해외 청년에게\n한국 대학의 강의를\u00a0연결합니다.',
+          title_en: 'Connecting young people\u00a0abroad\nwith Korean university\u00a0courses.',
+          body_ko: '드림패스는 주식회사 코리아드림패스가 운영하는 교육 사업입니다. 파트너 대학과는 독립된 회사이며, 앞으로 더 많은 교육기관과 협력할 계획입니다.',
+          body_en: 'Dream Path is an education program run by Korea Dream Path Co., Ltd. The company is independent of its partner institutions and plans to work with more of them.',
         },
         blocks: [
           {

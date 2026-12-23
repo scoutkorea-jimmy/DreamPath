@@ -8,7 +8,7 @@
 
 ## 1. 현재 버전 / 배포
 
-- **버전**: `v01.104.01`
+- **버전**: `v01.104.02`
 - **배포 방식**: `cd ~/Desktop/VS_Code/DreamPath && node rules/tools/deploy.mjs` (자동 모드)
   — preflight → `wrangler deploy` → **배포 후 렌더 스모크**(실제 브라우저, 약 7초)를 묶어서 돈다.
   맨손 `npx wrangler deploy` 는 앞뒤 검사가 통째로 빠진다.
@@ -147,6 +147,10 @@ R2           dreampath-attachments (메일 첨부 + 지원서 PDF)
 ```
 
 ## 3. 이번 라운드(v01.028 ~ v01.057)에 마친 큰 변경
+
+### 2026-12-24 · v01.104.02 소개 페이지 제목 수정
+- 제목을 「해외 청년에게 한국 대학의 강의를 연결합니다.」로 바꾸고 겹치는 설명 한 문장을 뺐다(ko/en). 검색용 `about.hero` 는 그대로다.
+- 휴대폰(480px 이하)에서는 소개 화면 제목만 8.7vw 로 줄이고 어절 단위로 꺾는다. 제목의 마지막 두 단어는 줄바꿈 없는 공백(U+00A0)으로 묶었다. 관리자에서 제목을 새로 쓰면 이 묶음은 사라진다.
 
 ### 2026-12-24 · v01.104.01 회사 소개 문구와 검색용 회사 정보 수정
 - 첫 화면 설명, 하단 회사 소개, 소개 페이지 설명을 SetuKOR를 만들고 운영하는 교육 기술 회사로 바꿨다(ko/en). JSON-LD 는 `Organization` + `legalName`, 첫 화면 meta description 과 llms.txt 소개도 교체. KV `brand.footer_tagline_*` · `about.hero.*.sub` · `about.exec.hero.body_*` 를 코드 기본값과 같게 맞췄다.

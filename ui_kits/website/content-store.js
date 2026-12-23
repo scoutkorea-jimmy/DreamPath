@@ -140,7 +140,7 @@
       exampleen30: '/assets/company/story/lesson-1faa5b637dce.png',
       exampleen31: '/assets/company/story/lesson-125d39a7acbb.png',
       storyPhoto:'/assets/company/story/study.webp',
-      email: 'partner@koreadreampath.com', trial: 'https://jimmypark.net/setukor',
+      email: 'partner@koreadreampath.com', trial: 'https://koreadreampath.com/setukor',
       university: '/assets/company/university.pdf', center: '/assets/company/center.pdf',
       illustration: '/assets/company/campus.svg', dreamArt: '/assets/company/103.webp', setuArt: '/assets/company/1110.webp',
       tabletKo: '/assets/company/tablet-ko.png', tabletEn: '/assets/company/tablet-en.png',

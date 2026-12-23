@@ -821,7 +821,7 @@
   const PREVIEW_PATHS = {
     // Homepage sections
     company:        '/',
-    setukor:        '/setukor',
+    setukor:        '/setukor/about',
     hero:           '/dream-path',
     how:            '/dream-path',
     cta:            '/dream-path',

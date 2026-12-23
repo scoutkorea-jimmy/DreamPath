@@ -464,7 +464,7 @@ const SITE_ADMIN  = '/ui_kits/website/admin.html';
 const SPA_PATHS = new Set([
   '/', '/index.html',
   '/company', '/company/', '/solutions', '/solutions/', '/institutions', '/institutions/', '/partnership', '/partnership/', '/inquiry', '/inquiry/', '/setukor/overview', '/setukor/overview/',
-  '/dream-path', '/dream-path/', '/setukor', '/setukor/', '/setukor/pilot', '/setukor/pilot/',
+  '/dream-path', '/dream-path/', '/setukor/about', '/setukor/about/', '/setukor/pilot', '/setukor/pilot/',
   '/about', '/programs', '/apply',
   '/partners', '/stories', '/news', '/contact',
   '/team', '/scholarships', '/member', '/receipt',
@@ -721,6 +721,20 @@ export default {
     // method) but with a rewritten URL. ASSETS binding handles HEAD natively.
     if (ADMIN_PATHS.has(url.pathname)) {
       return withSecurityHeaders(await env.ASSETS.fetch(rewriteRequest(request, SITE_ADMIN)));
+    }
+    // koreadreampath.com/setukor 는 SetuKOR 앱이다(2026-12-24). 소개·기관 신청·이용 안내
+    // 세 화면만 이 사이트가 그리고, 나머지는 주소를 바꾸지 않고 setukor Worker 로 넘긴다.
+    // 응답은 손대지 않는다 — 앱이 자기 CSP 와 쿠키를 직접 정한다.
+    const setukor = url.pathname.match(/^\/setukor(?=\/|$)/i);
+    if (setukor && setukor[0] !== '/setukor') {
+      return Response.redirect(url.origin + '/setukor' + url.pathname.slice(8) + url.search, 301);
+    }
+    if (setukor && !SPA_PATHS.has(url.pathname)) {
+      // 이 사이트는 외부 CDN 스크립트를 싣는다. 운영자·기관 화면은 같은 출처에 두지 않는다.
+      if (/^\/setukor\/(admin|org)(\/|$)/.test(url.pathname)) {
+        return Response.redirect('https://jimmypark.net' + url.pathname + url.search, 302);
+      }
+      return env.SETUKOR.fetch(request);
     }
     if (SPA_PATHS.has(url.pathname)
         || url.pathname.startsWith('/program/')
@@ -2439,7 +2453,7 @@ function seoLlmsTxt(c, url) {
   L.push('');
   L.push('## What it is');
   L.push(seoText(c.company?.en?.intro, 700) || 'KoreaDreamPath offers online university study and everyday Korean.');
-  L.push('- [SetuKOR](' + origin + '/setukor): ' + (seoText(c.company?.en?.setuText, 500) || 'Practice Korean with English and Urdu guidance.'));
+  L.push('- [SetuKOR](' + origin + '/setukor/about): ' + (seoText(c.company?.en?.setuText, 500) || 'Practice Korean with English and Urdu guidance.'));
   L.push('- [Dream Path](' + origin + '/dream-path)');
   L.push('');
   L.push(seoText([hero.title_l1, hero.title_l2].filter(Boolean).join(' '), 200));
@@ -2502,7 +2516,7 @@ async function sitemapXml(env, url) {
   const STATIC = [
     { path: '/',             priority: 1.0, change: 'weekly' },
     { path: '/dream-path', priority: 0.9, change: 'weekly' },
-    { path: '/setukor', priority: 0.9, change: 'weekly' },
+    { path: '/setukor/about', priority: 0.9, change: 'weekly' },
     { path: '/about',        priority: 0.8, change: 'monthly' },
     { path: '/programs',     priority: 0.9, change: 'weekly' },
     { path: '/scholarships', priority: 0.8, change: 'monthly' },

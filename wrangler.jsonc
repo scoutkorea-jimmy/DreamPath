@@ -38,6 +38,11 @@
     }
   ],
 
+  // koreadreampath.com/setukor → SetuKOR 앱(별도 저장소 VS_Code/setukor). worker.js 의 /setukor 분기 참고.
+  "services": [
+    { "binding": "SETUKOR", "service": "setukor" }
+  ],
+
   "observability": {
     "enabled": true
   },

@@ -215,7 +215,7 @@ function CompanyPage({c, lang, go, view}) {
   const email = window.companyContact(c);
   const service = companyUrl(data.trial);
   const destination = service ? new URL(service) : null;
-  if (destination?.hostname === 'jimmypark.net' && /^\/setukor\/?$/.test(destination.pathname)) {
+  if (['koreadreampath.com','jimmypark.net'].includes(destination?.hostname) && /^\/setukor\/?$/.test(destination.pathname)) {
     destination.searchParams.set('lang',lang);
   }
   const trial = destination?.href;

@@ -27,7 +27,7 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
     companyUrl(data.trial) || window.DreamPathContent.DEFAULT.company.trial,
     location.origin,
   );
-  if (trialUrl.hostname === "jimmypark.net")
+  if (["koreadreampath.com", "jimmypark.net"].includes(trialUrl.hostname))
     trialUrl.searchParams.set("lang", lang);
   const trial = escapeText(trialUrl.href);
   const routes = {

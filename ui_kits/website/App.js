@@ -71,7 +71,7 @@ window.DPErrorBoundary = DPErrorBoundary;
 // Friendly URL <-> view-state mapping. Update both when navigating.
 const VIEW_TO_PATH = {
   company:'/company', solutions:'/solutions', institutions:'/institutions', collaboration:'/partnership', inquiry:'/inquiry', setuOverview:'/setukor/overview',
-  home: '/', dream: '/dream-path', setukor: '/setukor', pilot: '/setukor/pilot', about: '/about', programs: '/programs', apply: '/apply',
+  home: '/', dream: '/dream-path', setukor: '/setukor/about', pilot: '/setukor/pilot', about: '/about', programs: '/programs', apply: '/apply',
   partners: '/partners', stories: '/stories', news: '/news', contact: '/contact',
   team: '/team', scholarships: '/scholarships', member: '/member', receipt: '/receipt',
   verify: '/verify', resetpw: '/reset-password', activate: '/activate',

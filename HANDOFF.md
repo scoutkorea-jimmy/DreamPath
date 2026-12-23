@@ -8,7 +8,7 @@
 
 ## 1. 현재 버전 / 배포
 
-- **버전**: `v01.103.09`
+- **버전**: `v01.104.00`
 - **배포 방식**: `cd ~/Desktop/VS_Code/DreamPath && node rules/tools/deploy.mjs` (자동 모드)
   — preflight → `wrangler deploy` → **배포 후 렌더 스모크**(실제 브라우저, 약 7초)를 묶어서 돈다.
   맨손 `npx wrangler deploy` 는 앞뒤 검사가 통째로 빠진다.
@@ -147,6 +147,9 @@ R2           dreampath-attachments (메일 첨부 + 지원서 PDF)
 ```
 
 ## 3. 이번 라운드(v01.028 ~ v01.057)에 마친 큰 변경
+
+### 2026-12-24 · v01.104.00 회사 주소에서 SetuKOR 이용
+- `/setukor` 와 하위 주소를 서비스 바인딩 `SETUKOR` 로 SetuKOR 앱에 전달한다. 대문자 주소는 소문자로 301. 기존 소개 화면은 `/setukor/about` 로 옮겼고 `/setukor/pilot` · `/setukor/overview` 는 그대로다. 관리자·기관 화면은 jimmypark.net 으로 302.
 
 ### 2026-12-22 · v01.103.09 모바일 장면 진행선과 메뉴 언어 선택
 - 모바일 홈에서 장면 번호 사이의 진행선을 따라 종이비행기가 이동한다. 동작 줄이기 설정과 데스크톱은 기존 표시를 유지한다. 모바일 메뉴에서 한국어와 영어를 선택하면 헤더에도 반영된다.

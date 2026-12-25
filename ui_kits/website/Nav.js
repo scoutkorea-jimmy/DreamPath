@@ -114,13 +114,12 @@ function Nav({ view, go, lang, setLang, c }) {
     {
       // 프로그램이 내려가면 이 메뉴에는 소식·후기만 남는다. 라벨이 "프로그램"
       // 이면 눌러 보고 나서야 알게 되므로 라벨도 내용에 맞춘다.
-      label: programsHidden ? (isKo ? '소식·후기' : 'News & stories') : n.programs,
+      label: programsHidden ? (isKo ? '소식' : 'News') : n.programs,
       parentViews: programsHidden ? ['news','stories'] : ['programs','program','news','stories'],
       // 프로그램을 내린 동안에는 목록·카테고리 항목만 빼고 소식/후기는 남긴다
       // (그 둘까지 사라지면 메뉴 자체가 없어져 다른 콘텐츠도 못 찾는다).
       children: programsHidden ? [
         { view: 'news',    label: isKo ? '프로그램 소식' : 'Program news' },
-        { view: 'stories', label: isKo ? '프로그램 후기' : 'Program reviews' },
       ] : [
         { view: 'programs', label: isKo ? '전체 프로그램' : 'All programs' },
         ...categories.map(cat => ({
@@ -129,7 +128,6 @@ function Nav({ view, go, lang, setLang, c }) {
         })),
         { divider: true },
         { view: 'news',    label: isKo ? '프로그램 소식' : 'Program news' },
-        { view: 'stories', label: isKo ? '프로그램 후기' : 'Program reviews' },
       ],
     },
     { label: isKo ? '문의하기' : 'Contact', view: 'inquiry', parentViews: ['inquiry'] },

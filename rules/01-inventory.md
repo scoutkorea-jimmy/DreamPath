@@ -6,7 +6,7 @@
 
 - 생성 시각: `2026-12-25 16:32:49 KST`
 - 기준 커밋: `778a400`
-- 사이트 버전: `01.105.10`
+- 사이트 버전: `01.105.11`
 
 ## 화면 (SPA — index.html 이 text/babel 로 싣는 파일)
 
@@ -128,7 +128,7 @@
 - `/api/public/news`
 - `/api/public/partners`
 - `/api/public/programs`
-- `/api/public/stories`
+- `/api/public/stories` (목업 후기라 빈 목록을 돌려준다, 2026-12-26)
 - `/api/scholarships`
 - `/api/scholarships/([A-Za-z0-9_-]+)`
 - `/api/team/message`

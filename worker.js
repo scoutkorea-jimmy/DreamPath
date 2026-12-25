@@ -779,6 +779,9 @@ export default {
       if (url.searchParams.get('lang')) to.searchParams.set('lang', url.searchParams.get('lang'));
       return Response.redirect(to.href, 302);
     }
+    // 후기는 목업이라 공개하지 않는다(2026-12-26). 실제 후기를 받으면 이 줄과 /api/public/stories,
+    // sitemap 의 STATIC, Nav.js·Footer.js 의 stories 항목을 되돌린다. 원본은 content.stories 에 있다.
+    if (/^\/stories(\/|$)/.test(clean)) return Response.redirect(url.origin + '/', 302);
     if (Object.hasOwn(HOME_PAGES, clean)) return withSecurityHeaders(await serveHome(request, env, HOME_PAGES[clean]));
     // 정적 자산은 부분 전송(Range)을 못 한다. 아이폰 Safari 는 206 이 아니면 영상을 틀지 않는다.
     const clip = url.pathname.match(/^\/home-video\/([\w-]+\.mp4)$/);
@@ -802,7 +805,12 @@ export default {
       return withSecurityHeaders(await serveSpaShell(request, env));
     }
 
-    return withSecurityHeaders(await env.ASSETS.fetch(request));
+    const asset = await env.ASSETS.fetch(request);
+    if (asset.status === 404 && request.method === 'GET' && (request.headers.get('accept') || '').includes('text/html')) {
+      const lost = await env.ASSETS.fetch(new Request(new URL(HOME_DIR + '404.html', request.url)));
+      if (lost.status === 200) return withSecurityHeaders(new Response(lost.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } }));
+    }
+    return withSecurityHeaders(asset);
   },
 
   // Cloudflare Email Workers entry point. Triggered by an Email Routing rule
@@ -2581,7 +2589,6 @@ async function sitemapXml(env, url) {
     { path: '/programs',     priority: 0.9, change: 'weekly' },
     { path: '/scholarships', priority: 0.8, change: 'monthly' },
     { path: '/news',         priority: 0.8, change: 'weekly' },
-    { path: '/stories',      priority: 0.7, change: 'monthly' },
     { path: '/partners',     priority: 0.6, change: 'monthly' },
     { path: '/contact',      priority: 0.6, change: 'monthly' },
     { path: '/team',         priority: 0.5, change: 'monthly' },
@@ -2629,22 +2636,8 @@ async function sitemapXml(env, url) {
       .map(s => ({ path: '/scholarship/' + encodeURIComponent(s.id), priority: 0.6, change: 'monthly', lastmod: normDate(s.date) }));
   } catch {}
 
-  // Dynamic: each story → /stories/:id (stories live in c.stories[])
-  let storyPaths = [];
-  try {
-    const raw = await env.CONTENT_KV.get('dp_content_v1');
-    if (raw) {
-      const c = JSON.parse(raw);
-      if (Array.isArray(c.stories)) {
-        storyPaths = c.stories
-          .map((s, i) => ({ id: s && (s.id || s.slug) || ('s' + (i + 1)) }))
-          .map(s => ({ path: '/stories/' + encodeURIComponent(s.id), priority: 0.5, change: 'monthly' }));
-      }
-    }
-  } catch {}
-
   const all = [...STATIC.filter(x => !(hideProgramList && x.path === '/programs')),
-               ...programPaths, ...newsPaths, ...scholarshipPaths, ...storyPaths];
+               ...programPaths, ...newsPaths, ...scholarshipPaths];
 
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -4587,10 +4580,7 @@ async function handleApi(request, env, url, ctx) {
     return cors(json({ items: partners }));
   }
   if (path === '/api/public/stories' && method === 'GET') {
-    const raw = await env.CONTENT_KV.get(CONTENT_KEY);
-    let stories = [];
-    try { stories = (raw ? JSON.parse(raw).stories : []) || []; } catch {}
-    return cors(json({ items: stories }));
+    return cors(json({ items: [] }));   // 저장된 후기는 목업이다 — /stories 리다이렉트 참고
   }
   if (path === '/api/public/programs' && method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
   if (path.startsWith('/api/public/') && method === 'OPTIONS') return cors(new Response(null, { status: 204 }));

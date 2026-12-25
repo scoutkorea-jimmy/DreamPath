@@ -24,7 +24,9 @@ function Footer({ go, lang, c }) {
   // 프로그램을 내린 동안에는 푸터의 프로그램 열도 함께 감춘다.
   const programsHidden = !!(((c && c.programs_gate) || {}).hidden);
   const rawCols = (Array.isArray(f.columns) ? f.columns : [])
-    .filter(col => !(programsHidden && col && col.id === 'programs'));
+    .filter(col => !(programsHidden && col && col.id === 'programs'))
+    // 저장된 후기는 목업이라 링크를 싣지 않는다(2026-12-26, worker.js /stories 참고).
+    .map(col => col && Array.isArray(col.items) ? { ...col, items: col.items.filter(x => !(x && x.target === 'stories')) } : col);
   const columns = [...rawCols].sort((a, b) => {
     const ai = PREFERRED_ORDER.indexOf(a && a.id);
     const bi = PREFERRED_ORDER.indexOf(b && b.id);

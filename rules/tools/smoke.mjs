@@ -33,7 +33,7 @@ const LAUNCH_TIMEOUT_MS = 15000;
 const PAGES = [
   { path: '/admin', mustHave: ['관리자'], label: '관리자' },
   { path: '/',      mustHave: [],         label: '홈' },
-  { path: '/about', mustHave: [],         label: '기존 SPA' },
+  { path: '/member', mustHave: [],        label: '회원 화면' },   // 옛 /about 은 /company 로 이동(2026-12-26)
 ];
 
 const CHROME_CANDIDATES = [

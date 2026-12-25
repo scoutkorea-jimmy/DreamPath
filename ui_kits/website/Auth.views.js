@@ -126,7 +126,7 @@ function ResetPasswordView({ go, lang }) {
         <h1 style={{fontFamily:'var(--font-en)',fontSize:32,color:'var(--brand-text)'}}>{isKo ? '비밀번호가 재설정되었습니다' : 'Password reset'}</h1>
         <p style={{color:'var(--fg-secondary)'}}>{isKo ? '새 비밀번호로 로그인해 주세요.' : 'Sign in with your new password.'}</p>
         <button type="button" className="btn btn-primary" style={{marginTop:18}}
-          onClick={() => { go('home'); window.dispatchEvent(new CustomEvent('dp-open-auth', { detail: { mode: 'login' } })); }}>
+          onClick={() => { go('member'); window.dispatchEvent(new CustomEvent('dp-open-auth', { detail: { mode: 'login' } })); }}>
           {isKo ? '로그인' : 'Log in'}
         </button>
       </div>

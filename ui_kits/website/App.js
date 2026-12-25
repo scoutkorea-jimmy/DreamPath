@@ -216,6 +216,13 @@ function App() {
   }, []);
 
   const go = (v, arg, opts) => {
+    // 이 SPA 에는 회원·인증 화면만 남았다(2026-12-26). 나머지는 서버가 새 홈페이지로 보낸다.
+    const KEEP = ['member', 'receipt', 'verify', 'resetpw', 'activate', 'pilot'];
+    if (!KEEP.includes(v) && !/^(err|offline)/.test(v)) {
+      const lead = { program: '/program/', newsdetail: '/news/', scholarshipdetail: '/scholarship/', storydetail: '/stories/' }[v];
+      window.location.assign((lead && arg ? lead + encodeURIComponent(arg) : VIEW_TO_PATH[v] || '/') + '?lang=' + (lang === 'ko' ? 'ko' : 'en'));
+      return;
+    }
     if (v === 'program' && arg) setProgramId(arg);
     if (v === 'newsdetail'  && arg) setNewsId(arg);
     if (v === 'storydetail' && arg) setStoryId(arg);

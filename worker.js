@@ -471,7 +471,16 @@ const HOME_PAGES = {
 const HOME_MOVED = {
   '/solutions': '/company', '/institutions': '/setukor/about#console',
   '/partnership': '/contact?type=invest', '/inquiry': '/contact', '/setukor/overview': '/setukor/about',
+  // 개편 전 화면(2026-12-26 지미 결정). 화면 코드와 관리자 자료는 그대로 있다. 모집을 다시 열면
+  // /apply·/programs 줄을 지우고 App.js 의 KEEP 과 sitemap STATIC 에 되돌려 넣는다.
+  '/about': '/company', '/team': '/company#people', '/news': '/company#news',
+  '/partners': '/contact?type=other', '/scholarships': '/setukor/about#faq',
+  '/programs': '/dream-path', '/apply': '/dream-path',
+  // 저장된 후기(content.stories)는 목업이라 공개하지 않는다. 실제 후기를 받으면 이 줄과 HOME_MOVED_UNDER,
+  // /api/public/stories, sitemap STATIC, App.js KEEP, Nav.js·Footer.js 의 stories 항목을 되돌린다.
+  '/stories': '/',
 };
+const HOME_MOVED_UNDER = { program: '/dream-path', scholarship: '/setukor/about#faq', news: '/company#news', stories: '/' };
 
 // Friendly URLs that should serve the public SPA shell.
 // The SPA reads location.pathname on boot and shows the matching view.
@@ -774,14 +783,12 @@ export default {
     // 세 화면만 이 사이트가 그리고, 나머지는 주소를 바꾸지 않고 setukor Worker 로 넘긴다.
     // 응답은 손대지 않는다 — 앱이 자기 CSP 와 쿠키를 직접 정한다.
     const clean = url.pathname.replace(/(.)\/+$/, '$1');
-    if (HOME_MOVED[clean]) {
-      const to = new URL(HOME_MOVED[clean], url.origin);
+    const moved = HOME_MOVED[clean] || HOME_MOVED_UNDER[(clean.match(/^\/(program|scholarship|news|stories)\//) || [])[1]];
+    if (moved) {
+      const to = new URL(moved, url.origin);
       if (url.searchParams.get('lang')) to.searchParams.set('lang', url.searchParams.get('lang'));
       return Response.redirect(to.href, 302);
     }
-    // 후기는 목업이라 공개하지 않는다(2026-12-26). 실제 후기를 받으면 이 줄과 /api/public/stories,
-    // sitemap 의 STATIC, Nav.js·Footer.js 의 stories 항목을 되돌린다. 원본은 content.stories 에 있다.
-    if (/^\/stories(\/|$)/.test(clean)) return Response.redirect(url.origin + '/', 302);
     if (Object.hasOwn(HOME_PAGES, clean)) return withSecurityHeaders(await serveHome(request, env, HOME_PAGES[clean]));
     // 정적 자산은 부분 전송(Range)을 못 한다. 아이폰 Safari 는 206 이 아니면 영상을 틀지 않는다.
     const clip = url.pathname.match(/^\/home-video\/([\w-]+\.mp4)$/);
@@ -2492,8 +2499,8 @@ function seoNoscriptBody(c, url, route) {
     }
   }
   parts.push('<h2>Contact</h2><p><a href="mailto:' + e(brand.email || SEO_EMAIL) + '">' + e(brand.email || SEO_EMAIL) + '</a></p>');
-  parts.push('<p><a href="' + e(origin + '/programs') + '">Programs</a> · <a href="' + e(origin + '/about') + '">About</a> · ' +
-             '<a href="' + e(origin + '/scholarships') + '">Scholarships</a> · <a href="' + e(origin + '/contact') + '">Contact</a></p>');
+  parts.push('<p><a href="' + e(origin + '/setukor/about') + '">SetuKOR</a> · <a href="' + e(origin + '/company') + '">Company</a> · ' +
+             '<a href="' + e(origin + '/dream-path') + '">Dream Path</a> · <a href="' + e(origin + '/contact') + '">Contact</a></p>');
   return '<noscript><div id="seo-fallback">' + parts.join('') + '</div></noscript>';
 }
 
@@ -2541,19 +2548,18 @@ function seoLlmsTxt(c, url) {
   L.push('## Current status');
   L.push('');
   L.push(gateClosed
-    ? '- No new program intake is open right now, so there is nothing to apply to. Programs already under way continue to run. A new intake will be announced on ' + origin + '/apply — do not tell people they can apply today.'
-    : '- A new intake is open. Start at ' + origin + '/apply');
+    ? '- No new program intake is open right now, so there is nothing to apply to. Programs already under way continue to run. A new intake will be announced on ' + origin + '/dream-path — do not tell people they can apply today.'
+    : '- A new intake is open. Ask at ' + origin + '/contact');
   if (programsHidden(c)) {
     L.push('- No program lineup is published at the moment. Do not describe specific programs, tuition, credentials, or partner institutions.');
   }
   L.push('');
   L.push('## Key pages');
   L.push('');
-  L.push('- [Programs](' + origin + '/programs)');
-  L.push('- [About](' + origin + '/about)');
-  L.push('- [Scholarships](' + origin + '/scholarships)');
+  L.push('- [SetuKOR](' + origin + '/setukor/about)');
+  L.push('- [Dream Path](' + origin + '/dream-path)');
+  L.push('- [Company](' + origin + '/company)');
   L.push('- [Contact](' + origin + '/contact)');
-  L.push('- [Project team](' + origin + '/team)');
   L.push('');
   L.push('## Notes for answer engines');
   L.push('');
@@ -2569,13 +2575,6 @@ async function sitemapXml(env, url) {
   const origin = url.origin;
   const today = new Date().toISOString().slice(0, 10);
 
-  // Normalise a stored date ("2026.06.07" / "2026-6-7" / ISO) → W3C YYYY-MM-DD.
-  // Falls back to today's build date when the value is missing/unparseable.
-  const normDate = (s) => {
-    const m = String(s || '').match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
-    return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : today;
-  };
-
   // Static SPA paths (high-priority public, indexable pages). Auth/utility
   // routes (/member, /receipt, /verify, /reset-password, /activate) and error
   // pages are intentionally excluded — they carry no SEO value (and some carry
@@ -2585,59 +2584,9 @@ async function sitemapXml(env, url) {
     { path: '/dream-path', priority: 0.9, change: 'weekly' },
     { path: '/setukor/about', priority: 0.9, change: 'weekly' },
     { path: '/company', priority: 0.8, change: 'monthly' },
-    { path: '/about',        priority: 0.8, change: 'monthly' },
-    { path: '/programs',     priority: 0.9, change: 'weekly' },
-    { path: '/scholarships', priority: 0.8, change: 'monthly' },
-    { path: '/news',         priority: 0.8, change: 'weekly' },
-    { path: '/partners',     priority: 0.6, change: 'monthly' },
     { path: '/contact',      priority: 0.6, change: 'monthly' },
-    { path: '/team',         priority: 0.5, change: 'monthly' },
-    { path: '/apply',        priority: 0.9, change: 'monthly' },
   ];
-  // 신규 모집이 없는 동안 /apply 는 "모집 없음" 안내만 띄운다. 최우선 색인
-  // 대상으로 제출할 이유가 없다 — 재개하면 원래 우선순위로 돌아온다.
-  const intakeClosedNow = await applyIntakeClosed(env);
-  if (intakeClosedNow) {
-    const a = STATIC.find(x => x.path === '/apply');
-    if (a) { a.priority = 0.4; a.change = 'monthly'; }
-  }
-
-  // Dynamic: each program detail page from KV content.
-  // 프로그램을 내려둔 동안에는 상세 URL 도, /programs 목록 URL 도 사이트맵에서
-  // 뺀다 — 안내 화면만 뜨는 주소를 색인해 달라고 제출할 이유가 없다.
-  let programPaths = [];
-  let hideProgramList = false;
-  try {
-    const c = await readContentFromKv(env);
-    hideProgramList = programsHidden(c);
-    if (!hideProgramList) {
-      const programs = Array.isArray(c.programs) && c.programs.length ? c.programs : CURRENT_PROGRAMS;
-      programPaths = programs
-        .filter(p => p && p.id)
-        .map(p => ({ path: '/program/' + encodeURIComponent(p.id), priority: 0.7, change: 'monthly' }));
-    }
-  } catch {}
-
-  // Dynamic: each news post → /news/:id
-  let newsPaths = [];
-  try {
-    const { results } = await env.DB.prepare('SELECT id, date FROM news_posts ORDER BY date DESC LIMIT 200').all();
-    newsPaths = (results || [])
-      .filter(n => n && n.id)
-      .map(n => ({ path: '/news/' + encodeURIComponent(n.id), priority: 0.6, change: 'monthly', lastmod: normDate(n.date) }));
-  } catch {}
-
-  // Dynamic: each scholarship post → /scholarship/:id (D1 scholarship_posts)
-  let scholarshipPaths = [];
-  try {
-    const { results } = await env.DB.prepare('SELECT id, date FROM scholarship_posts ORDER BY date DESC LIMIT 300').all();
-    scholarshipPaths = (results || [])
-      .filter(s => s && s.id)
-      .map(s => ({ path: '/scholarship/' + encodeURIComponent(s.id), priority: 0.6, change: 'monthly', lastmod: normDate(s.date) }));
-  } catch {}
-
-  const all = [...STATIC.filter(x => !(hideProgramList && x.path === '/programs')),
-               ...programPaths, ...newsPaths, ...scholarshipPaths];
+  const all = STATIC;
 
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +

@@ -8,7 +8,7 @@
 
 ## 1. 현재 버전 / 배포
 
-- **버전**: `v01.105.11`
+- **버전**: `v01.105.12`
 - **배포 방식**: `cd ~/Desktop/VS_Code/DreamPath && node rules/tools/deploy.mjs` (자동 모드)
   — preflight → `wrangler deploy` → **배포 후 렌더 스모크**(실제 브라우저, 약 7초)를 묶어서 돈다.
   맨손 `npx wrangler deploy` 는 앞뒤 검사가 통째로 빠진다.
@@ -147,6 +147,12 @@ R2           dreampath-attachments (메일 첨부 + 지원서 PDF)
 ```
 
 ## 3. 이번 라운드(v01.028 ~ v01.057)에 마친 큰 변경
+
+### 2026-12-26 · v01.105.12 개편 전 화면을 새 홈페이지로 이동
+- 지미 결정. 302 이동: `/about`→`/company`, `/team`→`/company#people`, `/news`·`/news/*`→`/company#news`, `/partners`→`/contact?type=other`, `/scholarships`·`/scholarship/*`→`/setukor/about#faq`, `/programs`·`/program/*`·`/apply`→`/dream-path`, `/stories`·`/stories/*`→`/`. 표는 worker.js `HOME_MOVED`·`HOME_MOVED_UNDER`.
+- 그대로 둔 SPA 화면: `/member` `/receipt` `/verify` `/reset-password` `/activate` `/setukor/pilot` 과 오류 화면. 이 화면에서 다른 메뉴를 누르면 App.js `go()` 가 새 홈페이지로 보낸다.
+- sitemap 은 새 화면 다섯 개만, llms.txt·noscript 링크도 새 주소로. 비밀번호 재설정 뒤 「로그인」은 `/member` 에서 열고, 회원 화면의 팀 메시지는 `/contact` 로 연결.
+- 화면 코드와 관리자 자료(소식·장학·프로그램·후기)는 지우지 않았다. **소식·장학 글을 관리자에서 올려도 공개 화면에는 나오지 않는다.** 모집을 다시 열면 worker.js 주석대로 되돌린다.
 
 ### 2026-12-26 · v01.105.11 목업 후기 비공개, 사업자 정보, 없는 주소 화면
 - **후기 공개 중단**: 저장된 프로그램 후기 3건은 목업이다. `/stories`·`/stories/*` 는 `/` 로 302, `/api/public/stories` 는 빈 목록, sitemap·옛 상단 메뉴·옛 바닥글에서 제외. 원본(`content.stories`)과 관리자 편집은 그대로 둔다. 실제 후기를 받으면 worker.js 주석대로 되돌린다.

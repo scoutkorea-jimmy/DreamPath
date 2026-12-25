@@ -282,7 +282,7 @@ function MemberMessages({ isKo, go, onChange }) {
       {threads.length === 0 ? (
         <div className="member-msg-empty">
           <p>{isKo ? '첫 메시지가 오면 여기에 표시됩니다.' : 'Your first message will appear here.'}</p>
-          {go && <button type="button" className="btn btn-secondary" onClick={() => go('team')}>{isKo ? '프로젝트 팀에게 메시지 보내기' : 'Message the project team'} →</button>}
+          {go && <button type="button" className="btn btn-secondary" onClick={() => go('contact')}>{isKo ? '프로젝트 팀에게 메시지 보내기' : 'Message the project team'} →</button>}
         </div>
       ) : (
         <ul className="member-msg-list">

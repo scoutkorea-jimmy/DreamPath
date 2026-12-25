@@ -11,6 +11,8 @@ header.top{background:#0f0b2a;color:var(--on);border:0}header.top.open{backgroun
 .book{position:absolute;left:var(--bx);top:var(--by);width:var(--pw);height:var(--bh)}
 .base,.leaf{position:absolute;top:0;left:0;width:100%;height:100%}.leaf{transform-origin:left center;transform-style:preserve-3d;will-change:transform}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:0 5px 5px 0}.face.bk{transform:rotateY(180deg);border-radius:5px 0 0 5px}
+/* iOS 는 움직이는 자식에 backface-visibility 를 적용하지 않아 넘긴 장이 거울처럼 비친다. 등 돌린 면은 직접 끈다 */
+html:not(.flat) :is(.leaf.over>.face:not(.bk),.leaf:not(.over)>.bk){visibility:hidden;opacity:0}
 .back{position:absolute;left:0;top:calc(var(--iy)*-1);width:var(--cw);height:var(--ch);background:var(--cloth);border-radius:0 var(--rad) var(--rad) 0}
 .stack{position:absolute;inset:0;border-radius:0 5px 5px 0;background:#f3ecdc;box-shadow:1px 1px 0 #cfc5ae,2px 2px 0 #f3ecdc,3px 3px 0 #c8bea6,4px 4px 0 #f3ecdc,5px 5px 1px #b8ad94}
 .leaf.first{top:calc(var(--iy)*-1);width:var(--cw);height:var(--ch)}.first>.face{border-radius:0 var(--rad) var(--rad) 0}.first>.bk{background:var(--cloth);border-radius:var(--rad) 0 0 var(--rad);box-shadow:-12px 18px 34px #0008}.first>.bk .pg{left:auto;right:0;top:var(--iy);bottom:auto;width:var(--pw);height:var(--bh);border-radius:5px 0 0 5px}
@@ -249,7 +251,7 @@ function films(){const h=$('video.photo');if(h)cur===0&&!lite?h.play().catch(()=
 let last='';const mix=(a,b,x)=>a+(b-a)*x;
 function paint(){
   if(mode==='flat')return;const u=Math.max(0,pos),n=leaves.length,pan=mode==='pan',{w,H,bx,by,cw,ch,pw}=geo;let k=0,first=0,close=0;
-  leaves.forEach((L,i)=>{const d=u-i;let f=Math.max(0,Math.min(1,pan&&i&&i<n?(d-.5)*2:d));if(i===n-1)close=f;if(calm)f=Math.round(f);if(!i)first=f;if(f>.5)k=i+1;const q=pan&&i&&i<n-1&&!calm?Math.sin(Math.PI*f):0;L.style.transform=`perspective(2600px) rotateX(${q*[0,13,-11][i%3]}deg) rotateZ(${q*[0,-8,5][i%3]}deg) rotateY(${-180*f}deg)`;L.style.zIndex=f<.5?n-i+1:i+1;L.style.setProperty('--sh',(Math.sin(Math.PI*f)*.45).toFixed(3))});
+  leaves.forEach((L,i)=>{const d=u-i;let f=Math.max(0,Math.min(1,pan&&i&&i<n?(d-.5)*2:d));if(i===n-1)close=f;if(calm)f=Math.round(f);if(!i)first=f;if(f>.5)k=i+1;const q=pan&&i&&i<n-1&&!calm?Math.sin(Math.PI*f):0;L.style.transform=`perspective(2600px) rotateX(${q*[0,13,-11][i%3]}deg) rotateZ(${q*[0,-8,5][i%3]}deg) rotateY(${-180*f}deg)`;L.style.zIndex=f<.5?n-i+1:i+1;L.classList.toggle('over',f>=.5);L.style.setProperty('--sh',(Math.sin(Math.PI*f)*.45).toFixed(3))});
   leaves.forEach((L,i)=>L.style.visibility=i&&i<k-2||i>k+1?'hidden':'');
   $('.base').style.visibility=close>0?'hidden':'';$$('.photo').forEach(e=>{e.style.opacity=u>1?0:'';e.style.visibility=u>1?'hidden':''});
   const i=Math.min(n,Math.floor(u)),d=u-i;let c=0;if(pan){c=i?1-ease(d*2):ease(d);if(i&&i<n&&d>.5)c=ease(d*2-1);if(calm)c=Math.round(c)}

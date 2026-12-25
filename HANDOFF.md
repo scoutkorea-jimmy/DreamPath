@@ -8,7 +8,7 @@
 
 ## 1. 현재 버전 / 배포
 
-- **버전**: `v01.105.12`
+- **버전**: `v01.105.13`
 - **배포 방식**: `cd ~/Desktop/VS_Code/DreamPath && node rules/tools/deploy.mjs` (자동 모드)
   — preflight → `wrangler deploy` → **배포 후 렌더 스모크**(실제 브라우저, 약 7초)를 묶어서 돈다.
   맨손 `npx wrangler deploy` 는 앞뒤 검사가 통째로 빠진다.
@@ -147,6 +147,11 @@ R2           dreampath-attachments (메일 첨부 + 지원서 PDF)
 ```
 
 ## 3. 이번 라운드(v01.028 ~ v01.057)에 마친 큰 변경
+
+### 2026-12-26 · v01.105.13 기관·투자자 안내 보강과 만드는 사람들
+- 지미 승인 배포. 만드는 사람들: 여섯 분의 경력 2~4개와 누르면 열리는 자세한 이력. 기관 도입: 반 화면과 학습 성과 보고서 샘플(지어낸 자료라고 표시), 문의에 예상 인원·희망 일정 칸(문의 본문에 합쳐 보낸다).
+- 휴대폰: 문의 화면 우편함은 넓은 화면에서만. 연혁 네 줄은 함께 나타난다. GKS 안내는 2027학년도 기준.
+- 검색용 소개(llms.txt·JSON-LD·noscript)는 worker.js `SEO_ABOUT`·`SEO_EMAIL` 한 곳에서 관리한다. 전에는 KV 의 옛 소개(한국 대학 온라인 과정, info@)가 나갔다. **관리자에서 바닥글 소개를 고쳐도 검색용 소개는 바뀌지 않는다.**
 
 ### 2026-12-26 · v01.105.12 개편 전 화면을 새 홈페이지로 이동
 - 지미 결정. 302 이동: `/about`→`/company`, `/team`→`/company#people`, `/news`·`/news/*`→`/company#news`, `/partners`→`/contact?type=other`, `/scholarships`·`/scholarship/*`→`/setukor/about#faq`, `/programs`·`/program/*`·`/apply`→`/dream-path`, `/stories`·`/stories/*`→`/`. 표는 worker.js `HOME_MOVED`·`HOME_MOVED_UNDER`.

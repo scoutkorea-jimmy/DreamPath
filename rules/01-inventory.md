@@ -4,9 +4,9 @@
 > 새 기능·새 화면·새 API 를 만들기 전에 **먼저 여기서 이미 있는 것을 찾아라.**
 > 같은 일을 하는 두 번째 구현이 스파게티의 시작이다.
 
-- 생성 시각: `2026-12-25 16:32:49 KST`
-- 기준 커밋: `778a400`
-- 사이트 버전: `01.105.12`
+- 생성 시각: `2026-12-26 01:50:09 KST`
+- 기준 커밋: `5af46c2`
+- 사이트 버전: `01.105.13`
 
 ## 화면 (SPA — index.html 이 text/babel 로 싣는 파일)
 
@@ -17,8 +17,8 @@
 | `ui_kits/website/Legal.js` | 116 | ConsentRow, CookieBanner, LegalModal, recordConsent |
 | `ui_kits/website/Auth.js` | 315 | AuthModal, useAuth |
 | `ui_kits/website/Auth.views.js` | 310 | ActivateAccountView, ResetPasswordView, VerifyEmailView |
-| `ui_kits/website/Nav.js` | 446 | Nav, NavGroup |
-| `ui_kits/website/Footer.js` | 125 | Footer |
+| `ui_kits/website/Nav.js` | 444 | Nav, NavGroup |
+| `ui_kits/website/Footer.js` | 127 | Footer |
 | `ui_kits/website/Home.js` | 324 | CompanyPage, CompanyStory, Home, ProgramCard, companyContact |
 | `ui_kits/website/About.js` | 65 | About |
 | `ui_kits/website/Programs.js` | 89 | Programs |
@@ -34,7 +34,7 @@
 | `ui_kits/website/Floaters.js` | 511 | BackToTop, ChatBot |
 | `ui_kits/website/Banners.js` | 117 | BannerAdModal |
 | `ui_kits/website/EntryGate.js` | 78 | EntryGate |
-| `ui_kits/website/App.js` | 393 | DPErrorBoundary, useContent |
+| `ui_kits/website/App.js` | 400 | DPErrorBoundary, useContent |
 
 ## API 엔드포인트 (`worker.js`) — 96개
 
@@ -128,7 +128,7 @@
 - `/api/public/news`
 - `/api/public/partners`
 - `/api/public/programs`
-- `/api/public/stories` (목업 후기라 빈 목록을 돌려준다, 2026-12-26)
+- `/api/public/stories`
 - `/api/scholarships`
 - `/api/scholarships/([A-Za-z0-9_-]+)`
 - `/api/team/message`

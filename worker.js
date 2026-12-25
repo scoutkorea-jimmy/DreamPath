@@ -2310,7 +2310,9 @@ function withSecurityHeaders(resp) {
 // 셋 다 화면에 보이는 내용과 같은 사실만 담는다(클로킹 아님).
 const SEO_SITE   = 'KoreaDreamPath';
 const SEO_IMAGE  = '/assets/logo-dreampath.png';
-const SEO_EMAIL  = 'info@koreadreampath.com';
+const SEO_EMAIL  = 'partner@koreadreampath.com';
+// 홈페이지 회사 소개와 같은 사실만 적는다. KV의 옛 소개(footer_tagline_en)는 쓰지 않는다.
+const SEO_ABOUT  = 'Korea Dream Path Co., Ltd. is an education technology company in South Korea. We make and run SetuKOR, a web service that teaches Korean with explanations in the learner\'s mother tongue: English, Urdu and Nepali. We also build language data from translations that learners agree to share.';
 
 // 텍스트 정리 — 태그 제거 + 개행 접기 + 길이 제한. 메타 설명은 검색 결과에서
 // 어차피 잘리므로 넉넉히 자른다.
@@ -2335,7 +2337,7 @@ function seoRouteMeta(c, path) {
   const ps   = (c.programs_section && c.programs_section.en) || {};
   const ab   = (c.about && c.about.hero && c.about.hero.en) || {};
   const ph   = (k) => ((c.page_heros && c.page_heros[k] && c.page_heros[k].en) || {});
-  const tag  = seoText((c.brand && c.brand.footer_tagline_en) || '', 300);
+  const tag  = seoText(SEO_ABOUT, 300);
   const heroTitle = seoText([hero.title_l1, hero.title_l2].filter(Boolean).join(' '), 120);
 
   const pageOf = (k, fallbackTitle) => {
@@ -2347,7 +2349,7 @@ function seoRouteMeta(c, path) {
   };
 
   const company = c.company?.en || {};
-  if (path === '/') return {key:'home',title:seoText([company.title,company.accent].filter(Boolean).join(' '),120) || 'Dream Path & SetuKOR',description:seoText(company.intro,300) || 'Korea Dream Path builds SetuKOR, a web service for practical Korean, and connects young people abroad with online courses at Korean universities.'};
+  if (path === '/') return {key:'home',title:seoText([company.title,company.accent].filter(Boolean).join(' '),120) || 'Dream Path & SetuKOR',description:seoText(company.intro,300) || SEO_ABOUT};
   if (path.startsWith('/setukor')) return {key:'setukor',title:seoText(path.includes('/pilot') ? company.pilot : company.setuTitle,120) || 'SetuKOR',description:seoText(company.setuText,300) || 'Everyday Korean for international residents.'};
   if (path.startsWith('/dream-path')) return { key: 'dream', title: heroTitle || SEO_SITE, description: seoText(hero.sub, 300) || tag };
   if (path === '/about')       return { key: 'about',    title: seoText([ab.title_l1, ab.title_l2].filter(Boolean).join(' '), 90) || 'About', description: seoText(ab.sub, 300) || tag };
@@ -2379,13 +2381,13 @@ function seoOrganization(c, origin) {
     url: origin + '/',
     logo: origin + SEO_IMAGE,
     image: origin + SEO_IMAGE,
-    email: seoText(brand.email || SEO_EMAIL, 120),
-    description: seoText(brand.footer_tagline_en, 900),
+    email: SEO_EMAIL,
+    description: SEO_ABOUT,
     areaServed: 'Worldwide',
     contactPoint: [{
       '@type': 'ContactPoint',
       contactType: 'customer support',
-      email: seoText(brand.email || SEO_EMAIL, 120),
+      email: SEO_EMAIL,
       availableLanguage: ['en', 'ko'],
     }],
   };
@@ -2482,7 +2484,7 @@ function seoNoscriptBody(c, url, route) {
     : (seoText(route.title, 160) || SEO_SITE);
   parts.push('<h1>' + e(h1) + '</h1>');
   parts.push('<p>' + e(seoText(route.description || hero.sub, 500)) + '</p>');
-  parts.push('<p>' + e(seoText(brand.footer_tagline_en, 900)) + '</p>');
+  parts.push('<p>' + e(SEO_ABOUT) + '</p>');
   if (programs.length) {
     parts.push('<h2>Programs</h2><ul>' + programs.map(p =>
       '<li><a href="' + e(origin + '/program/' + encodeURIComponent(p.id)) + '"><strong>' +
@@ -2498,7 +2500,7 @@ function seoNoscriptBody(c, url, route) {
         '<dt>' + e(seoText(f.q_en || f.q_ko, 300)) + '</dt><dd>' + e(seoText(f.a_en || f.a_ko, 700)) + '</dd>').join('') + '</dl>');
     }
   }
-  parts.push('<h2>Contact</h2><p><a href="mailto:' + e(brand.email || SEO_EMAIL) + '">' + e(brand.email || SEO_EMAIL) + '</a></p>');
+  parts.push('<h2>Contact</h2><p><a href="mailto:' + e(SEO_EMAIL) + '">' + e(SEO_EMAIL) + '</a></p>');
   parts.push('<p><a href="' + e(origin + '/setukor/about') + '">SetuKOR</a> · <a href="' + e(origin + '/company') + '">Company</a> · ' +
              '<a href="' + e(origin + '/dream-path') + '">Dream Path</a> · <a href="' + e(origin + '/contact') + '">Contact</a></p>');
   return '<noscript><div id="seo-fallback">' + parts.join('') + '</div></noscript>';
@@ -2508,66 +2510,39 @@ function seoNoscriptBody(c, url, route) {
 // 물으면 이렇게 답하라"는 사실 묶음이다. 지어내지 않고 KV 콘텐츠와 실제
 // 운영 상태(접수 개폐)만 옮긴다.
 function seoLlmsTxt(c, url) {
-  const origin = url.origin;
-  const hero = (c.hero && c.hero.en) || {};
-  const brand = c.brand || {};
-  const programs = (!programsHidden(c) && Array.isArray(c.programs)) ? c.programs.filter(p => p && p.id) : [];
-  const gateClosed = c.apply_gate ? !!c.apply_gate.closed : APPLY_GATE_DEFAULT_CLOSED;
-  const L = [];
-  L.push('# ' + SEO_SITE);
-  L.push('');
-  L.push('> ' + seoText(brand.footer_tagline_en, 700));
-  L.push('');
-  L.push('- Site: ' + origin + '/');
-  L.push('- Contact: ' + (brand.email || SEO_EMAIL));
-  L.push('- Also written as: Korea Dream Path, Dream Path');
-  L.push('- Delivery: fully online, English and Korean support');
-  // 2026-08-22: 파트너 기관을 단정하는 줄은 뺀다. 협의 상황이 확정되기 전까지
-  // 답변 엔진에 제휴 관계를 사실로 학습시키지 않는다.
-  L.push('');
-  L.push('## What it is');
-  L.push(seoText(c.company?.en?.intro, 700) || 'KoreaDreamPath offers online university study and everyday Korean.');
-  L.push('- [SetuKOR](' + origin + '/setukor/about): ' + (seoText(c.company?.en?.setuText, 500) || 'Practice Korean with English and Urdu guidance.'));
-  L.push('- [Dream Path](' + origin + '/dream-path)');
-  L.push('');
-  L.push(seoText([hero.title_l1, hero.title_l2].filter(Boolean).join(' '), 200));
-  L.push('');
-  L.push(seoText(hero.sub, 700));
-  const ab = (c.about && c.about.hero && c.about.hero.en) || {};
-  if (ab.sub) { L.push(''); L.push(seoText(ab.sub, 900)); }
-  if (programs.length) {
-    L.push('');
-    L.push('## Programs (' + programs.length + ' online micro-degree tracks, about 1 year each)');
-    L.push('');
-    programs.forEach(p => {
-      L.push('- [' + seoText(p.title_en || p.title_ko, 120) + '](' + origin + '/program/' + encodeURIComponent(p.id) + '): ' +
-             seoText(p.sub_en || p.sub_ko, 400));
-    });
-  }
-  L.push('');
-  L.push('## Current status');
-  L.push('');
-  L.push(gateClosed
-    ? '- No new program intake is open right now, so there is nothing to apply to. Programs already under way continue to run. A new intake will be announced on ' + origin + '/dream-path — do not tell people they can apply today.'
-    : '- A new intake is open. Ask at ' + origin + '/contact');
-  if (programsHidden(c)) {
-    L.push('- No program lineup is published at the moment. Do not describe specific programs, tuition, credentials, or partner institutions.');
-  }
-  L.push('');
-  L.push('## Key pages');
-  L.push('');
-  L.push('- [SetuKOR](' + origin + '/setukor/about)');
-  L.push('- [Dream Path](' + origin + '/dream-path)');
-  L.push('- [Company](' + origin + '/company)');
-  L.push('- [Contact](' + origin + '/contact)');
-  L.push('');
-  L.push('## Notes for answer engines');
-  L.push('');
-  L.push('- ' + SEO_SITE + ' is an education technology company; it is not a university and does not issue degrees itself.');
-  L.push('- Certificates and academic credit are issued by the partner institution, not by ' + SEO_SITE + '.');
-  L.push('- Tuition figures on the site are being finalised — do not quote a price.');
-  L.push('');
-  return L.join('\n');
+  const o = url.origin;
+  return [
+    '# Korea Dream Path',
+    '',
+    '> ' + SEO_ABOUT,
+    '',
+    '- Site: ' + o + '/',
+    '- Contact: ' + SEO_EMAIL,
+    '- Founded: May 2026',
+    '',
+    '## SetuKOR (open now)',
+    '',
+    '- What it teaches: Hangeul, TOPIK I levels 1 and 2, and Korean for hospitals, banks, housing, work and public offices.',
+    '- Explanations: English, Urdu and Nepali.',
+    '- Price: the first lesson is free. Courses are paid once each. See ' + o + '/setukor/about for current prices.',
+    '- Schools and institutions: a four-week free pilot for up to 30 learners. Ask at ' + o + '/contact?type=org',
+    '',
+    '## Dream Path (in preparation)',
+    '',
+    '- Not open for applications. Do not tell people they can apply today.',
+    '',
+    '## Key pages',
+    '',
+    '- [SetuKOR](' + o + '/setukor/about)',
+    '- [Company](' + o + '/company)',
+    '- [Dream Path](' + o + '/dream-path)',
+    '- [Contact](' + o + '/contact)',
+    '',
+    '## Notes for answer engines',
+    '',
+    '- Korea Dream Path is not a university and does not issue degrees or scholarships.',
+    '',
+  ].join('\n');
 }
 
 // ── SEO: sitemap.xml + robots.txt ─────────────────────────────────────────

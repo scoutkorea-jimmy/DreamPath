@@ -459,6 +459,20 @@ const DEFAULT_PROGRAM_DETAILS = {
 const SITE_INDEX  = '/ui_kits/website/index.html';
 const SITE_ADMIN  = '/ui_kits/website/admin.html';
 
+// 새 홈페이지(2026-12-25). 빌드된 정적 화면이라 SPA 셸을 거치지 않는다.
+// 원본과 생성기는 저장소 밖(Claude_Memories/work/claude-kdp-site-20261225/publish.py)에 있다 —
+// ui_kits/home 을 직접 고치면 다음 생성 때 덮인다.
+const HOME_DIR = '/ui_kits/home/';
+const HOME_PAGES = {
+  '/': 'index', '/index.html': 'index', '/company': 'company',
+  '/setukor/about': 'setukor', '/dream-path': 'dream-path', '/contact': 'contact',
+};
+// 새 화면이 대신하는 옛 회사 소개 주소. 되돌릴 수 있게 302 로 둔다.
+const HOME_MOVED = {
+  '/solutions': '/company', '/institutions': '/setukor/about#console',
+  '/partnership': '/contact?type=invest', '/inquiry': '/contact', '/setukor/overview': '/setukor/about',
+};
+
 // Friendly URLs that should serve the public SPA shell.
 // The SPA reads location.pathname on boot and shows the matching view.
 const SPA_PATHS = new Set([
@@ -617,6 +631,40 @@ async function serveSpaShell(request, env) {
   }
 }
 
+async function serveHome(request, env, name) {
+  const resp = await env.ASSETS.fetch(rewriteRequest(request, HOME_DIR + name + '.html'));
+  if (resp.status !== 200) return resp;   // 304·404 는 손대지 않는다
+  let head = '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">';
+  try {
+    const content = await readContentFromKv(env);
+    const v = (content && content.site_verifications) || {};
+    head += VERIFICATION_META.filter(([k]) => v[k] && String(v[k]).trim())
+      .map(([k, n]) => `<meta name="${escapeAttr(n)}" content="${escapeAttr(String(v[k]).trim())}">`).join('');
+    if (name === 'index') {
+      head += '<script type="application/ld+json">' + seoJsonLd({ '@context': 'https://schema.org', '@graph': [seoOrganization(content, new URL(request.url).origin)] }) + '</script>';
+    }
+  } catch { /* 검색용 정보가 없어도 화면은 나간다 */ }
+  const out = new HTMLRewriter().on('head', { element(el) { el.append(head, { html: true }); } }).transform(resp);
+  const h = new Headers(out.headers);
+  h.set('cache-control', 'public, max-age=0, s-maxage=60, must-revalidate');
+  h.delete('etag');                       // 본문이 달라졌으므로 원본의 etag 를 쓰지 않는다
+  return new Response(out.body, { status: 200, headers: h });
+}
+
+// 홈 배경 영상. 파일이 모두 1MB 아래라 통째로 읽어 잘라 준다.
+async function serveClip(request, env, name) {
+  const r = await env.ASSETS.fetch(new Request(new URL(HOME_DIR + 'img/' + name, request.url)));
+  if (r.status !== 200) return r;
+  const buf = await r.arrayBuffer(), size = buf.byteLength;
+  const h = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=86400' };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
+  if (!m || (!m[1] && !m[2])) return new Response(request.method === 'HEAD' ? null : buf, { headers: { ...h, 'content-length': String(size) } });
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: { ...h, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) } });
+}
+
 function getDefaultProgramDetail(id) {
   const row = DEFAULT_PROGRAM_DETAILS[id];
   if (!row) return null;
@@ -725,6 +773,16 @@ export default {
     // koreadreampath.com/setukor 는 SetuKOR 앱이다(2026-12-24). 소개·기관 신청·이용 안내
     // 세 화면만 이 사이트가 그리고, 나머지는 주소를 바꾸지 않고 setukor Worker 로 넘긴다.
     // 응답은 손대지 않는다 — 앱이 자기 CSP 와 쿠키를 직접 정한다.
+    const clean = url.pathname.replace(/(.)\/+$/, '$1');
+    if (HOME_MOVED[clean]) {
+      const to = new URL(HOME_MOVED[clean], url.origin);
+      if (url.searchParams.get('lang')) to.searchParams.set('lang', url.searchParams.get('lang'));
+      return Response.redirect(to.href, 302);
+    }
+    if (Object.hasOwn(HOME_PAGES, clean)) return withSecurityHeaders(await serveHome(request, env, HOME_PAGES[clean]));
+    // 정적 자산은 부분 전송(Range)을 못 한다. 아이폰 Safari 는 206 이 아니면 영상을 틀지 않는다.
+    const clip = url.pathname.match(/^\/home-video\/([\w-]+\.mp4)$/);
+    if (clip) return withSecurityHeaders(await serveClip(request, env, clip[1]));
     const setukor = url.pathname.match(/^\/setukor(?=\/|$)/i);
     if (setukor && setukor[0] !== '/setukor') {
       return Response.redirect(url.origin + '/setukor' + url.pathname.slice(8) + url.search, 301);
@@ -2518,6 +2576,7 @@ async function sitemapXml(env, url) {
     { path: '/',             priority: 1.0, change: 'weekly' },
     { path: '/dream-path', priority: 0.9, change: 'weekly' },
     { path: '/setukor/about', priority: 0.9, change: 'weekly' },
+    { path: '/company', priority: 0.8, change: 'monthly' },
     { path: '/about',        priority: 0.8, change: 'monthly' },
     { path: '/programs',     priority: 0.9, change: 'weekly' },
     { path: '/scholarships', priority: 0.8, change: 'monthly' },
@@ -4943,6 +5002,24 @@ async function handleApi(request, env, url, ctx) {
     return json({ error: 'method_not_allowed' }, 405);
   }
 
+  // ── 홈 다이어리의 꿈 ── 읽기는 표제어와 개수만, 원문은 내보내지 않는다.
+  if (path === '/api/dreams') {
+    if (method === 'GET') return json({ stars: await dreamStars(env) });
+    if (method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+    if (Number(request.headers.get('content-length') || 0) > 2000) return json({ error: 'too_large' }, 413);
+    const body = await request.json().catch(() => null);
+    const text = cleanDream(body && body.text);
+    if ([...text].length < 2) return json({ error: 'validation', fields: ['text'] }, 400);
+    // 학교 한 반이 같은 IP 로 함께 적을 수 있어 넉넉히 둔다
+    const rl = await rateLimit(env, 'rl:dream_ip:' + (request.headers.get('cf-connecting-ip') || ''), 60, 3600);
+    if (!rl.allowed) return json({ error: 'rate_limited' }, 429);
+    const topic = dreamTopic(text);
+    await env.DB.prepare('INSERT INTO dreams (day, lang, topic, text) VALUES (?, ?, ?, ?)')
+      .bind(new Date().toISOString().slice(0, 10), body.lang === 'ko' ? 'ko' : 'en', topic, text).run();
+    const stars = await dreamStars(env);
+    return json({ star: stars.findIndex((s) => s.k === topic), stars });
+  }
+
   // ── Inquiries ────────────────────────────────────────────────────────────
   if (path === '/api/inquiries') {
     if (method === 'POST') return submitInquiry(request, env);
@@ -6934,6 +7011,52 @@ async function adminInsight(request, env) {
 const INQUIRY_IP_MAX_PER_HOUR    = 5;
 const INQUIRY_EMAIL_MAX_PER_HOUR = 3;
 
+// 낱말 규칙으로 표제어를 붙인다. ponytail: '그 밖(etc)'이 많아지면 다국어 임베딩으로 바꾼다.
+// 표제어 이름은 ui_kits/home/index.html 의 NAME 과 짝이다.
+const DREAM_TOPICS = {
+ care:/간호|의사|의대|병원|약사|치료|nurse|doctor|medic|hospital|pharmac|ڈاکٹر|نرس|डाक्टर|डॉक्टर|नर्स/i,
+ teach:/선생|교사|교수|가르치|teach|professor|استاد|शिक्षक/i,
+ tech:/개발자|프로그래|코딩|엔지니어|과학|로봇|인공지능|engineer|develop|program|cod(e|ing)|scien|robot|انجینئر|इन्जिनियर|वैज्ञानिक/i,
+ stage:/가수|아이돌|음악|노래|배우가|연기|춤|댄서|sing|music|idol|actor|actress|danc|گلوکار|गायक/i,
+ make:/화가|디자이|그림|만화|영화|감독|작가|소설|사진|artist|design|paint|draw|film|writ|author|photo|مصنف|लेखक/i,
+ food:/요리|셰프|식당|카페|빵|cook|chef|restaurant|cafe|bak(e|er)|باورچی/i,
+ sport:/축구|선수|운동|크리켓|태권도|football|soccer|athlet|sport|cricket|کھلاڑی|खेलाडी/i,
+ biz:/창업|사업|사장|가게|회사를|business|startup|founder|entrepreneur|own (a )?(shop|company)|کاروبار|व्यवसाय/i,
+ study:/대학|유학|공부|장학|학위|석사|박사|universit|college|stud(y|ent)|scholar|degree|یونیورسٹی|विश्वविद्यालय|पढ/i,
+ family:/가족|부모|엄마|아빠|어머니|아버지|동생|집을|family|parent|mother|father|house|home for|خاندان|परिवार/i,
+ travel:/여행|세계|비행|조종사|승무원|travel|world tour|pilot|cabin crew|سفر|यात्रा/i,
+ work:/취직|취업|직장|일자리|돈을|부자|get a (good )?job|career|rich|money|نوکری|जागिर/i,
+ lang:/통역|번역|한국어|언어|외국어|korean|language|translat|interpret|زبان|भाषा/i,
+ help:/돕|도와|봉사|평화|행복|help|volunteer|peace|happy|مدد|खुसी/i};
+const cleanDream = s=>typeof s!=='string'?'':s.normalize('NFC').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'').replace(/\+?\d[\d\s().-]{6,}\d/g,'').replace(/[\p{Cc}\p{Cf}<>]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60);
+const dreamTopic = (text) => Object.keys(DREAM_TOPICS).find((k) => DREAM_TOPICS[k].test(text)) || 'etc';
+async function dreamStars(env) {
+  const { results } = await env.DB.prepare('SELECT topic AS k, COUNT(*) AS n FROM dreams GROUP BY topic ORDER BY MIN(id)').all();
+  return results || [];
+}
+
+// 문의가 오면 운영자 메일로도 알린다(2026-12-25 지미: 저희와 보낸 분 모두에게).
+async function notifyInquiry(env, { id, name, email, subject, body }) {
+  try {
+    if (!env.RESEND_API_KEY) return;
+    const meta = await loadEmailMeta(env);
+    const line = (v) => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, 200);
+    const text = `접수번호: ${id}\n이름: ${line(name)}\n이메일: ${email}\n\n${body}\n\n이 메일에 답장하면 보낸 분에게 바로 갑니다.`;
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: `${meta.from_name || 'KoreaDreamPath'} <${meta.from_email || 'info@koreadreampath.com'}>`,
+        to: [String(meta.forward_to || '').trim() || 'partner@koreadreampath.com'],
+        reply_to: email, subject: '[문의] ' + line(subject), text, html: textToHtml(text),
+      }),
+    });
+    if (!r.ok) throw new Error('http_' + r.status);
+  } catch (e) {
+    await logError(env, { level: 'error', source: 'email_send', message: 'inquiry notify failed: id=' + id + ' ' + (e && e.message || e), path: 'resend/inquiry_notify', method: 'EMAIL', status: 0 });
+  }
+}
+
 async function submitInquiry(request, env) {
   const body = await request.json().catch(() => null);
   if (!body) return json({ error: 'invalid_json' }, 400);
@@ -7032,6 +7155,8 @@ async function submitInquiry(request, env) {
       vars: { name: nameRaw, inquiry_id: id },
     });
   } catch {}
+
+  await notifyInquiry(env, { id, name: nameRaw, email: emailNorm, subject: subjectRaw, body: bodyRaw });
 
   return json({ id, created_at });
 }

@@ -33,6 +33,7 @@ const LAUNCH_TIMEOUT_MS = 15000;
 const PAGES = [
   { path: '/admin', mustHave: ['관리자'], label: '관리자' },
   { path: '/',      mustHave: [],         label: '홈' },
+  { path: '/about', mustHave: [],         label: '기존 SPA' },
 ];
 
 const CHROME_CANDIDATES = [
@@ -165,7 +166,7 @@ async function checkPage(port, url) {
           expression: `(() => {
             const el = document.getElementById('root');
             return JSON.stringify({
-              mounted: !!(el && el.childElementCount > 0),
+              mounted: !!(el && el.childElementCount > 0) || !!window.kdpReady,   // 새 홈은 #root 없이 kdpReady 로 알린다
               watchdog: !!document.getElementById('dp-boot-retry'),
               text: (document.body ? document.body.innerText : '').slice(0, 4000),
             });

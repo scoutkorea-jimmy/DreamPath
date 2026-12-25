@@ -1,0 +1,4 @@
+/ui_kits/home/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/ui_kits/home/fonts/*
+  Cache-Control: public, max-age=604800

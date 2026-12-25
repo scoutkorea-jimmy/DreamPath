@@ -8,11 +8,11 @@
 
 ## 1. 현재 버전 / 배포
 
-- **버전**: `v01.104.02`
+- **버전**: `v01.105.01`
 - **배포 방식**: `cd ~/Desktop/VS_Code/DreamPath && node rules/tools/deploy.mjs` (자동 모드)
   — preflight → `wrangler deploy` → **배포 후 렌더 스모크**(실제 브라우저, 약 7초)를 묶어서 돈다.
   맨손 `npx wrangler deploy` 는 앞뒤 검사가 통째로 빠진다.
-- **마이그레이션 상태**: 0001 ~ **0042** + **0037_apply_pipeline** 모두 적용됨 (remote D1 검증 완료). **0037_apply_pipeline.sql** = 신청 파이프라인 컬럼(candidate_no/phone/cufs_reg_no/단계 타임스탬프/결제 동의 3종) + candidate_counters + (합의된) 레거시 신청 초기화 (v01.092). ⚠️ 기존 `0037_messages.sql`과 숫자 prefix가 겹치나, 원격 d1 추적은 각각 별도 파일명으로 적용·기록됨 — **파일명 변경 금지**(재적용 시 ALTER 중복 충돌). 0042 = error_logs rate-limit 인덱스. 0041 = analytics_events.is_bot. 0040 = scholarship_posts.image / info_json. 0039 = scholarship_posts. 0038 = users.totp. 0037_messages = messages 테이블.
+- **마이그레이션 상태**: 0001 ~ **0043** + **0037_apply_pipeline** 모두 적용됨 (remote D1 검증 완료). **0037_apply_pipeline.sql** = 신청 파이프라인 컬럼(candidate_no/phone/cufs_reg_no/단계 타임스탬프/결제 동의 3종) + candidate_counters + (합의된) 레거시 신청 초기화 (v01.092). ⚠️ 기존 `0037_messages.sql`과 숫자 prefix가 겹치나, 원격 d1 추적은 각각 별도 파일명으로 적용·기록됨 — **파일명 변경 금지**(재적용 시 ALTER 중복 충돌). 0042 = error_logs rate-limit 인덱스. 0041 = analytics_events.is_bot. 0040 = scholarship_posts.image / info_json. 0039 = scholarship_posts. 0038 = users.totp. 0037_messages = messages 테이블.
 - **Cron**: `0 * * * *` (매시 정각, 활성화 만료 정리 + 리마인더 + Apply draft 72h purge)
 
 ### 테스트 계정 (2026-05-19 표준화)
@@ -147,6 +147,16 @@ R2           dreampath-attachments (메일 첨부 + 지원서 PDF)
 ```
 
 ## 3. 이번 라운드(v01.028 ~ v01.057)에 마친 큰 변경
+
+### 2026-12-25 · v01.105.01 새 홈페이지 로고를 공식 원본으로
+- 새 화면에서 워드마크 띄어쓰기·글꼴·색이 달라져 있던 것을 공식 규격으로 되돌렸다. 어두운 배경은 `logo-dreampath-mark-mono-light.svg` 원본과 `KoreaDream`+`Path`(Inter 700)만 쓴다. 필터·두 줄·조각 애니메이션 금지(위키 「로고」).
+
+### 2026-12-25 · v01.105.00 새 홈페이지
+- 홈(`/`)을 아샤의 다이어리로, `/company` `/setukor/about` `/dream-path` `/contact` 를 새 정적 화면으로 바꿨다. 파일은 `ui_kits/home/`, 원본·생성기는 `Claude_Memories/work/claude-kdp-site-20261225/`(`publish.py`). 직접 고치면 다음 생성 때 덮인다.
+- 옛 주소 `/solutions` `/institutions` `/partnership` `/inquiry` `/setukor/overview` 는 새 화면으로 302. `/setukor/pilot` 과 나머지 SPA 화면, 관리자, 회원, SetuKOR 앱은 그대로다.
+- 관리자의 「회사 홈」 편집 항목은 새 화면에 반영되지 않는다. 옛 `/contact` 의 FAQ 화면은 직접 주소로는 열리지 않는다. 새 다섯 화면은 관리자 방문 통계에 잡히지 않는다.
+- `POST /api/dreams`(D1 `dreams`, 0043): 꿈 원문은 DB 에만, 밖으로는 표제어와 개수만. 문의는 기존 `/api/inquiries` 를 쓰고 운영자에게도 메일로 알린다.
+- 배경 영상은 `/home-video/*` 로 부분 전송(206)한다. 되돌리기: `npx wrangler rollback`.
 
 ### 2026-12-24 · v01.104.02 소개 페이지 제목 수정
 - 제목을 「해외 청년에게 한국 대학의 강의를 연결합니다.」로 바꾸고 겹치는 설명 한 문장을 뺐다(ko/en). 검색용 `about.hero` 는 그대로다.

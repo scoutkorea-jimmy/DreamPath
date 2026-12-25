@@ -2,7 +2,7 @@
 html{scroll-behavior:auto;overscroll-behavior:none}.stage{touch-action:pinch-zoom}.flat .stage{touch-action:auto}body{padding:0;background:var(--bg);color:#1c2140}
 :root{--bg:#0b0a1e;--cloth:#4f2c8e;--on:#f8f5ff;--pen:#3a3942;--ac:#6227b4;--tape:#1e1654}
 header.top{background:#0f0b2a;color:var(--on);border:0}header.top.open{background:#1e1654;color:#fff}
-#scroll{position:relative}.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
+#scroll{position:relative}.stage{position:sticky;top:0;height:100vh;height:100svh;height:var(--H,100svh);overflow:hidden;background:var(--bg)}
 .desk{position:absolute;inset:-2% -4%;width:108%;height:104%;max-width:none;object-fit:cover}
 .cam{position:absolute;inset:0;will-change:transform}
 .photo{position:absolute;max-width:none;left:var(--x);top:var(--y);width:var(--w);height:var(--h);-webkit-mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000),linear-gradient(#0000,#000 6%,#000 94%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000) intersect,linear-gradient(#0000,#000 6%,#000 94%,#0000)}
@@ -155,7 +155,7 @@ function loading(){const T0=performance.now(),en=root.lang==='en',size=new Map()
   tick=setInterval(()=>{const now=performance.now(),e=now-T0;if(e>3000)$('#load button').hidden=false;if(view==='full'){if(now>25000)done('지정');return}if(now>LIMIT||e>2200&&T0+e*total/Math.max(got,1)>LIMIT*1.25){lite=true;done('느림')}},200);
   $('#load button').onclick=()=>{lite=true;keep('kdpView','lite');done('고름')}}
 function layout(){
-  const at=stops[cur],w=root.clientWidth,H=innerHeight,m=lite||H<520?'flat':w<700?'pan':'two',s=root.style,set=(k,x)=>s.setProperty('--'+k,x+'px');const T=slim();if(T!==tall){tall=T;pics()}const R=tall?RT:RW,Hs=H-132,A=tall?Math.max(.545,Math.min(.66,w*.945/Hs)):.7802;s.setProperty('--rows',tall?18:15.5);root.classList.toggle('tall',tall);
+  const at=stops[cur],w=root.clientWidth,H=innerHeight,/* 무대도 책과 같은 실측 높이를 쓴다: 사파리에서 100svh 가 innerHeight 보다 길면 조작 줄이 주소창 뒤로 숨는다 */m=lite||H<520?'flat':w<700?'pan':'two',s=root.style,set=(k,x)=>s.setProperty('--'+k,x+'px');set('H',H);const T=slim();if(T!==tall){tall=T;pics()}const R=tall?RT:RW,Hs=H-132,A=tall?Math.max(.545,Math.min(.66,w*.945/Hs)):.7802;s.setProperty('--rows',tall?18:15.5);root.classList.toggle('tall',tall);
   // two: 펼친 두 쪽이 모두 들어오는 크기 · pan: 한 쪽이 화면을 채우고 옆쪽이 살짝 보이는 크기
   let ch=lite?Math.min(Math.max(430,H-150),(w<700?w*.945:600)/A):m==='flat'?Math.max(430,Math.min(w*.9,560)):Math.min(H-(m==='two'||tall?132:150),(m==='two'?w*.482:w*.945)/A);
   const cw=ch*A,iy=m==='flat'?0:ch*.016,bh=ch-iy*2,pw=m==='flat'?Math.min(w-32,640):cw*.955,ph=ch/(R[3]-R[2]),pwd=tall?cw/(R[1]-R[0]):ph*16/9;

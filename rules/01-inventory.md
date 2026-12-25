@@ -4,9 +4,9 @@
 > 새 기능·새 화면·새 API 를 만들기 전에 **먼저 여기서 이미 있는 것을 찾아라.**
 > 같은 일을 하는 두 번째 구현이 스파게티의 시작이다.
 
-- 생성 시각: `2026-12-24 00:58:33 KST`
-- 기준 커밋: `bac007d`
-- 사이트 버전: `01.104.02`
+- 생성 시각: `2026-12-25 16:32:49 KST`
+- 기준 커밋: `778a400`
+- 사이트 버전: `01.105.02`
 
 ## 화면 (SPA — index.html 이 text/babel 로 싣는 파일)
 
@@ -36,7 +36,7 @@
 | `ui_kits/website/EntryGate.js` | 78 | EntryGate |
 | `ui_kits/website/App.js` | 393 | DPErrorBoundary, useContent |
 
-## API 엔드포인트 (`worker.js`) — 95개
+## API 엔드포인트 (`worker.js`) — 96개
 
 - `/api/(me|admin)/applications/([A-Za-z0-9_-]+)/cancel`
 - `/api/admin/account-search`
@@ -96,6 +96,7 @@
 - `/api/auth/verify-email`
 - `/api/consents`
 - `/api/content`
+- `/api/dreams`
 - `/api/errors`
 - `/api/errors/(\d+)`
 - `/api/errors/clear`
@@ -193,9 +194,9 @@
 - `wiki_logo` · Wiki
 - `wiki_versions` · Wiki
 
-## D1 테이블 (`migrations/`) — 29개
+## D1 테이블 (`migrations/`) — 30개
 
-`admin_audit`, `analytics_events`, `application_files`, `applications`, `applications_new`, `apply_drafts`, `candidate_counters`, `consents`, `email_attachments`, `email_verifications`, `error_logs`, `inbound_emails`, `inquiries`, `inquiries_new`, `login_activity`, `member_audits`, `member_group_members`, `member_groups`, `member_profiles`, `messages`, `news_posts`, `notification_campaigns`, `notifications`, `outbound_emails`, `password_resets`, `program_details`, `scholarship_posts`, `sessions`, `users`
+`admin_audit`, `analytics_events`, `application_files`, `applications`, `applications_new`, `apply_drafts`, `candidate_counters`, `consents`, `dreams`, `email_attachments`, `email_verifications`, `error_logs`, `inbound_emails`, `inquiries`, `inquiries_new`, `login_activity`, `member_audits`, `member_group_members`, `member_groups`, `member_profiles`, `messages`, `news_posts`, `notification_campaigns`, `notifications`, `outbound_emails`, `password_resets`, `program_details`, `scholarship_posts`, `sessions`, `users`
 
 ## 공개 사이트 CSS 클래스 (`site.css`) — 445개
 

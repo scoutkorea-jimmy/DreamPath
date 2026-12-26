@@ -2523,7 +2523,7 @@ function seoLlmsTxt(c, url) {
     '- What it teaches: Hangeul, TOPIK I levels 1 and 2, and Korean for hospitals, banks, housing, work and public offices.',
     '- Explanations: English, Urdu and Nepali.',
     '- Price: the first lesson is free. Courses are paid once each. See ' + o + '/setukor/about for current prices.',
-    '- Schools and institutions: a four-week free pilot of the Hangul course for up to 30 learners. TOPIK and other courses are paid. Ask at ' + o + '/contact?type=org',
+    '- Schools and institutions: a four-week free pilot for up to 30 learners: the Hangul course, class tools and reports. TOPIK and other courses are paid. Ask at ' + o + '/contact?type=org',
     '',
     '## Dream Path (in preparation)',
     '',

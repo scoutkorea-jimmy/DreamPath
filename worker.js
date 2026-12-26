@@ -802,7 +802,7 @@ export default {
       if (/^\/setukor\/(admin|org)(\/|$)/.test(url.pathname)) {
         return Response.redirect('https://jimmypark.net' + url.pathname + url.search, 302);
       }
-      return env.SETUKOR.fetch(request);
+      return orLost(await env.SETUKOR.fetch(request), request, env);
     }
     if (SPA_PATHS.has(url.pathname)
         || url.pathname.startsWith('/program/')
@@ -813,10 +813,8 @@ export default {
     }
 
     const asset = await env.ASSETS.fetch(request);
-    if (asset.status === 404 && request.method === 'GET' && (request.headers.get('accept') || '').includes('text/html')) {
-      const lost = await env.ASSETS.fetch(new Request(new URL(HOME_DIR + '404.html', request.url)));
-      if (lost.status === 200) return withSecurityHeaders(new Response(lost.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } }));
-    }
+    const page = await orLost(asset, request, env);
+    if (page !== asset) return page;
     return withSecurityHeaders(asset);
   },
 
@@ -6914,8 +6912,7 @@ async function adminInsight(request, env) {
 }
 
 // ── Inquiries (public submission) ──────────────────────────────────────────
-// v01.065 P0-1: rate-limited (5/h/IP + 3/h/email) with PRETEND_OK so the
-// limiter doesn't reveal itself to a bot. Inquiry submissions carry PII
+// v01.065 P0-1: rate-limited (5/h/IP + 3/h/email). 넘으면 429. Inquiry submissions carry PII
 // (name/email/phone/free-text body), making the inbox an attractive
 // flooding target. Pattern mirrors signup() / requestPasswordReset().
 //
@@ -6971,6 +6968,14 @@ async function notifyInquiry(env, { id, name, email, subject, body }) {
   }
 }
 
+// 없는 주소를 사람이 열면 「길을 잘못 드셨나요」 화면(ui_kits/home/404.html)을 보인다. API·파일의 404 는 그대로 둔다.
+async function orLost(res, request, env) {
+  if (res.status !== 404 || request.method !== 'GET' || !(request.headers.get('accept') || '').includes('text/html')
+      || /\bjson\b/.test(res.headers.get('content-type') || '')) return res;
+  const lost = await env.ASSETS.fetch(new Request(new URL(HOME_DIR + '404.html', request.url)));
+  return lost.status !== 200 ? res : withSecurityHeaders(new Response(lost.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } }));
+}
+
 async function submitInquiry(request, env) {
   const body = await request.json().catch(() => null);
   if (!body) return json({ error: 'invalid_json' }, 400);
@@ -6998,17 +7003,12 @@ async function submitInquiry(request, env) {
   const ua = (request.headers.get('user-agent') || '').slice(0, 500);
   const emailNorm = normalizeEmail(body.email);
 
-  // Silent rate-limit response. Same shape as a real submit so a flooder
-  // can't distinguish accept from drop — they keep getting fresh-looking
-  // ids back while the inbox stays clean.
-  const PRETEND_OK = () => json({
-    id: 'INQ-' + Date.now().toString(36).toUpperCase() + '-' + randomSuffix(4),
-    created_at: new Date().toISOString(),
-  });
+  // 한도를 넘으면 저장하지 않았다고 사실대로 알린다(2026-12-26 지미). 성공으로 답하면
+  // 같은 와이파이를 쓰는 학교의 문의가 아무도 모르게 사라진다.
   const rlIp = await rateLimit(env, 'rl:inq_ip:' + ip, INQUIRY_IP_MAX_PER_HOUR, 3600);
-  if (!rlIp.allowed) return PRETEND_OK();
+  if (!rlIp.allowed) return json({ error: 'rate_limited' }, 429);
   const rlEmail = await rateLimit(env, 'rl:inq_email:' + emailNorm, INQUIRY_EMAIL_MAX_PER_HOUR, 3600);
-  if (!rlEmail.allowed) return PRETEND_OK();
+  if (!rlEmail.allowed) return json({ error: 'rate_limited' }, 429);
 
   const user = await currentUser(request, env);
   const id = 'INQ-' + Date.now().toString(36).toUpperCase() + '-' + randomSuffix(4);

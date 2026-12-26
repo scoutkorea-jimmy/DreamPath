@@ -517,6 +517,7 @@ function InquiryForm({ lang, c, pilot=false }) {
       if (!res.ok) {
         setErr(data.error === 'pilot_closed' ? c.company[lang].closed : data.error === 'validation'
           ? (isKo ? '입력 정보를 확인해주세요.' : 'Please check your inputs.')
+          : data.error === 'rate_limited' ? (isKo ? '문의가 저장되지 않았습니다. 짧은 시간에 문의가 많이 들어왔습니다. 한 시간 뒤에 다시 보내거나 partner@koreadreampath.com으로 보내 주세요.' : 'Your message was not saved. We received too many in a short time. Please try again in an hour, or email partner@koreadreampath.com.')
           : (isKo ? '제출을 잠시 후 다시 시도해주세요.' : 'Please submit again.'));
         return;
       }

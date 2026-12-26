@@ -809,8 +809,8 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
           "Try SetuKOR with your institution’s branding",
         ),
         t(
-          "기관당 최대 30명이 한 과정 30강을 무료로 이용합니다. 희망 일정과 참여 인원을 알려주시면 코리아드림패스가 기관 로고와 색상을 적용하고 계정 발급과 이용 안내를 맡습니다.",
-          "Up to 30 people can try one 30-lesson course at no charge. Tell us your dates and group size. We’ll add your logo and colors, issue accounts and help learners get started.",
+          "기관당 최대 30명이 한글 과정 30강을 무료로 이용합니다. 희망 일정과 참여 인원을 알려주시면 코리아드림패스가 기관 로고와 색상을 적용하고 계정 발급과 이용 안내를 맡습니다.",
+          "Up to 30 people can try the 30-lesson Hangul course at no charge. Tell us your dates and group size. We’ll add your logo and colors, issue accounts and help learners get started.",
         ),
       ) +
         "<p>" +
@@ -1013,7 +1013,7 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
           "시범 운영과 결과 보고",
           "첫 로그인부터 결과보고서까지 지원합니다.",
           "참여자에게 접속과 학습 방법을 안내하고 이용 문의를 받습니다. 운영이 끝나면 기관 담당자가 검토할 수 있도록 참여 현황과 학습 통계를 보고서로 정리합니다.",
-          "시범 운영은 4주간 최대 30명, 한 과정 30강입니다. 유료 이용은 별도로 신청합니다.",
+          "무료 시범 운영은 4주간 최대 30명, 한글 과정 30강입니다. TOPIK 등 다른 과정은 유료이며 별도로 신청합니다.",
           "운영 기간과 대상, 보고서에 필요한 항목을 알려주세요.",
           ["이용 방법 안내", "학습·접속 문의 대응", "기관별 결과보고서"],
         ],
@@ -1059,7 +1059,7 @@ window.mountCompanyStory = function (host, { c, lang, go, view }, state) {
           "Pilot and reporting",
           "Get support from the first login to the final report.",
           "We show participants how to sign in and start a lesson, answer questions and prepare an end-of-pilot report with participation and learning activity for your team.",
-          "Up to 30 people can try one 30-lesson course free for four weeks. Continuing on a paid plan requires a separate application.",
+          "Up to 30 people can try the 30-lesson Hangul course free for four weeks. TOPIK and other courses are paid and require a separate application.",
           "When would you like to start? Who will participate and what do you need to report?",
           [
             "Learner onboarding",
